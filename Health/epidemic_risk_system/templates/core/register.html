@@ -1,0 +1,491 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<style>
+    .register-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        background-size: 200% 200%;
+        animation: gradientShift 10s ease infinite;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    .register-card {
+        background: white;
+        border-radius: 30px;
+        box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+        overflow: hidden;
+        max-width: 900px;
+        width: 100%;
+    }
+    
+    .register-left {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        padding: 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .register-left::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+    }
+    
+    .register-left-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .register-icon {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 2rem;
+        font-size: 3rem;
+        color: white;
+        box-shadow: 0 15px 40px rgba(99, 102, 241, 0.4);
+    }
+    
+    .register-left h2 {
+        color: white;
+        font-weight: 800;
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .register-left p {
+        color: rgba(255,255,255,0.7);
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+    
+    .role-feature {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(255,255,255,0.05);
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        transition: all 0.3s ease;
+    }
+    
+    .role-feature:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateX(5px);
+    }
+    
+    .role-feature-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+    }
+    
+    .role-feature-text h6 {
+        color: white;
+        margin-bottom: 0.2rem;
+        font-weight: 600;
+    }
+    
+    .role-feature-text small {
+        color: rgba(255,255,255,0.6);
+    }
+    
+    .register-right {
+        padding: 3rem;
+    }
+    
+    .register-right h3 {
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #1e293b, #475569);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .form-floating {
+        margin-bottom: 1rem;
+    }
+    
+    .form-floating .form-control,
+    .form-floating .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem 1rem;
+        height: auto;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-floating .form-control:focus,
+    .form-floating .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+    
+    .form-floating label {
+        padding: 1rem;
+        color: #64748b;
+    }
+    
+    .section-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #6366f1;
+        margin: 1.5rem 0 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .section-title::after {
+        content: '';
+        flex: 1;
+        height: 2px;
+        background: linear-gradient(90deg, #e2e8f0, transparent);
+    }
+    
+    .btn-register {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border: none;
+        padding: 1rem 2rem;
+        font-weight: 700;
+        font-size: 1rem;
+        border-radius: 12px;
+        color: white;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        color: white;
+    }
+    
+    .password-requirements {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-top: 0.5rem;
+    }
+    
+    .password-requirements small {
+        color: #64748b;
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+    
+    .password-requirements small i {
+        color: #10b981;
+        margin-right: 0.5rem;
+    }
+    
+    .role-info-card {
+        background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-top: 0.5rem;
+        border-left: 4px solid #6366f1;
+    }
+    
+    .role-info-card.admin { border-left-color: #ef4444; background: linear-gradient(135deg, #fef2f2, #fee2e2); }
+    .role-info-card.doctor { border-left-color: #3b82f6; background: linear-gradient(135deg, #eff6ff, #dbeafe); }
+    .role-info-card.nurse { border-left-color: #10b981; background: linear-gradient(135deg, #f0fdf4, #dcfce7); }
+    .role-info-card.infection_control { border-left-color: #f59e0b; background: linear-gradient(135deg, #fffbeb, #fef3c7); }
+</style>
+
+<div class="register-container">
+    <div class="register-card">
+        <div class="row g-0">
+            <!-- Left Side - Info Panel -->
+            <div class="col-lg-5 register-left d-none d-lg-flex">
+                <div class="register-left-content">
+                    <div class="register-icon">
+                        <i class="bi bi-person-plus"></i>
+                    </div>
+                    <h2>Join EpiRisk System</h2>
+                    <p class="mb-4">
+                        Register to access the Hospital Epidemic Risk Prediction System. 
+                        Different roles have different access levels based on responsibilities.
+                    </p>
+                    
+                    <div class="role-feature">
+                        <div class="role-feature-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                        <div class="role-feature-text">
+                            <h6>Administrator</h6>
+                            <small>Full system access & user management</small>
+                        </div>
+                    </div>
+                    
+                    <div class="role-feature">
+                        <div class="role-feature-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                            <i class="bi bi-heart-pulse"></i>
+                        </div>
+                        <div class="role-feature-text">
+                            <h6>Doctor</h6>
+                            <small>Patient care & risk predictions</small>
+                        </div>
+                    </div>
+                    
+                    <div class="role-feature">
+                        <div class="role-feature-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                            <i class="bi bi-virus"></i>
+                        </div>
+                        <div class="role-feature-text">
+                            <h6>Infection Control</h6>
+                            <small>Ward monitoring & outbreak management</small>
+                        </div>
+                    </div>
+                    
+                    <div class="role-feature">
+                        <div class="role-feature-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                            <i class="bi bi-clipboard2-pulse"></i>
+                        </div>
+                        <div class="role-feature-text">
+                            <h6>Nursing Staff</h6>
+                            <small>Patient data & care recommendations</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side - Registration Form -->
+            <div class="col-lg-7 register-right">
+                <div class="text-center mb-4 d-lg-none">
+                    <div class="register-icon mx-auto mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
+                        <i class="bi bi-person-plus"></i>
+                    </div>
+                </div>
+                
+                <h3 class="text-center">Create New Account</h3>
+                <p class="text-muted text-center mb-4">Enter your details to register</p>
+                
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="section-title">
+                        <i class="bi bi-person-badge"></i> Account Information
+                    </div>
+                    
+                    <!-- Username -->
+                    <div class="form-floating">
+                        <input type="text" class="form-control {% if form.username.errors %}is-invalid{% endif %}" 
+                               name="username" id="username" placeholder="Username" required
+                               value="{{ form.username.value|default:'' }}">
+                        <label for="username"><i class="bi bi-at me-2"></i>Username</label>
+                        {% if form.username.errors %}
+                        <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="text" class="form-control {% if form.first_name.errors %}is-invalid{% endif %}" 
+                                       name="first_name" id="first_name" placeholder="First Name" required
+                                       value="{{ form.first_name.value|default:'' }}">
+                                <label for="first_name"><i class="bi bi-person me-2"></i>First Name</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="text" class="form-control {% if form.last_name.errors %}is-invalid{% endif %}" 
+                                       name="last_name" id="last_name" placeholder="Last Name" required
+                                       value="{{ form.last_name.value|default:'' }}">
+                                <label for="last_name"><i class="bi bi-person me-2"></i>Last Name</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Email -->
+                    <div class="form-floating">
+                        <input type="email" class="form-control {% if form.email.errors %}is-invalid{% endif %}" 
+                               name="email" id="email" placeholder="Email" required
+                               value="{{ form.email.value|default:'' }}">
+                        <label for="email"><i class="bi bi-envelope me-2"></i>Email Address</label>
+                        {% if form.email.errors %}
+                        <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="section-title">
+                        <i class="bi bi-shield-lock"></i> Security
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="password" class="form-control {% if form.password1.errors %}is-invalid{% endif %}" 
+                                       name="password1" id="password1" placeholder="Password" required>
+                                <label for="password1"><i class="bi bi-lock me-2"></i>Password</label>
+                                {% if form.password1.errors %}
+                                <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.password1.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="password" class="form-control {% if form.password2.errors %}is-invalid{% endif %}" 
+                                       name="password2" id="password2" placeholder="Confirm Password" required>
+                                <label for="password2"><i class="bi bi-lock-fill me-2"></i>Confirm Password</label>
+                                {% if form.password2.errors %}
+                                <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.password2.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="password-requirements">
+                        <small><i class="bi bi-check-circle-fill"></i>At least 8 characters long</small>
+                        <small><i class="bi bi-check-circle-fill"></i>Contains letters and numbers</small>
+                        <small><i class="bi bi-check-circle-fill"></i>Not too similar to other personal info</small>
+                    </div>
+                    
+                    <div class="section-title">
+                        <i class="bi bi-building"></i> Professional Information
+                    </div>
+                    
+                    <!-- Role -->
+                    <div class="form-floating">
+                        <select class="form-select {% if form.role.errors %}is-invalid{% endif %}" 
+                                name="role" id="role" required>
+                            <option value="">Select Role</option>
+                            <option value="admin" {% if form.role.value == 'admin' %}selected{% endif %}>Hospital Administrator</option>
+                            <option value="doctor" {% if form.role.value == 'doctor' %}selected{% endif %}>Doctor</option>
+                            <option value="infection_control" {% if form.role.value == 'infection_control' %}selected{% endif %}>Infection Control Team</option>
+                            <option value="nurse" {% if form.role.value == 'nurse' %}selected{% endif %}>Nursing Staff</option>
+                        </select>
+                        <label for="role"><i class="bi bi-person-badge me-2"></i>Role</label>
+                    </div>
+                    
+                    <div class="role-info-card" id="roleInfo">
+                        <small><strong>Select a role</strong> to see access level information.</small>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" name="department" id="department" 
+                                       placeholder="Department"
+                                       value="{{ form.department.value|default:'' }}">
+                                <label for="department"><i class="bi bi-hospital me-2"></i>Department</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" name="employee_id" id="employee_id" 
+                                       placeholder="Employee ID"
+                                       value="{{ form.employee_id.value|default:'' }}">
+                                <label for="employee_id"><i class="bi bi-card-text me-2"></i>Employee ID</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Phone -->
+                    <div class="form-floating">
+                        <input type="tel" class="form-control" name="phone" id="phone" 
+                               placeholder="Phone"
+                               value="{{ form.phone.value|default:'' }}">
+                        <label for="phone"><i class="bi bi-telephone me-2"></i>Phone Number</label>
+                    </div>
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger mt-3">
+                        <i class="bi bi-exclamation-triangle me-2"></i>{{ form.non_field_errors.0 }}
+                    </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn-register mt-4">
+                        <i class="bi bi-person-check me-2"></i>Create Account
+                    </button>
+                    
+                    <div class="text-center mt-3">
+                        <span class="text-muted">Already have an account?</span>
+                        <a href="{% url 'login' %}" class="text-decoration-none ms-1" style="color: #6366f1; font-weight: 600;">
+                            Sign In
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Role info dynamic update
+    const roleSelect = document.querySelector('select[name="role"]');
+    const roleInfo = document.getElementById('roleInfo');
+    
+    const roleDescriptions = {
+        'admin': {
+            class: 'admin',
+            text: '<strong>Administrator:</strong> Full system access including user management, ML model configuration, and all reports.'
+        },
+        'doctor': {
+            class: 'doctor',
+            text: '<strong>Doctor:</strong> Access to patient records, risk predictions, and clinical recommendations.'
+        },
+        'nurse': {
+            class: 'nurse',
+            text: '<strong>Nursing Staff:</strong> View patient data, care recommendations, and basic predictions.'
+        },
+        'infection_control': {
+            class: 'infection_control',
+            text: '<strong>Infection Control:</strong> Ward monitoring, outbreak tracking, and infection analytics.'
+        }
+    };
+    
+    if (roleSelect) {
+        roleSelect.addEventListener('change', function() {
+            const role = this.value;
+            if (roleDescriptions[role]) {
+                roleInfo.className = 'role-info-card ' + roleDescriptions[role].class;
+                roleInfo.innerHTML = '<small>' + roleDescriptions[role].text + '</small>';
+            }
+        });
+    }
+</script>
+{% endblock %}

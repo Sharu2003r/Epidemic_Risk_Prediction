@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Environmental Data{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'ward_list' %}">Wards</a></li>
+                <li class="breadcrumb-item active">Environmental Data</li>
+            </ol>
+        </nav>
+        <h1><i class="bi bi-thermometer-half me-2"></i>Environmental Data</h1>
+    </div>
+    <div>
+        <a href="?refresh=1" class="btn btn-success me-2">
+            <i class="bi bi-cloud-download me-2"></i>Fetch from API
+        </a>
+        <a href="{% url 'environmental_data_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Add Manual
+        </a>
+    </div>
+</div>
+
+<!-- Current Weather Card -->
+{% if current_weather %}
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow">
+            <div class="card-body p-4" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%); border-radius: 12px;">
+                <div class="row align-items-center">
+                    <div class="col-md-3 text-center border-end border-light border-opacity-25">
+                        <i class="bi bi-cloud-sun text-warning" style="font-size: 3.5rem; text-shadow: 0 2px 10px rgba(255,193,7,0.3);"></i>
+                        <h5 class="mt-2 mb-0 text-white fw-bold">Live Weather</h5>
+                        <small class="text-light opacity-75">Auto-fetched from API</small>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h1 class="mb-0 text-white fw-bold" style="font-size: 2.5rem; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">{{ current_weather.temperature|floatformat:1 }}°C</h1>
+                        <span class="badge bg-light text-dark mt-2 px-3 py-2">Temperature</span>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h1 class="mb-0 text-white fw-bold" style="font-size: 2.5rem; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">{{ current_weather.humidity|floatformat:0 }}%</h1>
+                        <span class="badge bg-info text-dark mt-2 px-3 py-2">Humidity</span>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h1 class="mb-0 fw-bold {% if current_weather.air_quality_index > 100 %}text-danger{% elif current_weather.air_quality_index > 50 %}text-warning{% else %}text-success{% endif %}" style="font-size: 2.5rem; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">{{ current_weather.air_quality_index }}</h1>
+                        <span class="badge {% if current_weather.air_quality_index > 100 %}bg-danger{% elif current_weather.air_quality_index > 50 %}bg-warning text-dark{% else %}bg-success{% endif %} mt-2 px-3 py-2">Air Quality Index</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Historical Data</h5>
+        <span class="badge bg-info">Data auto-fetched daily</span>
+    </div>
+    <div class="card-body">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th>Temperature</th>
+                        <th>Humidity</th>
+                        <th>Air Quality</th>
+                        <th>Season</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in page_obj %}
+                    <tr>
+                        <td>{{ data.date|date:"M d, Y" }}</td>
+                        <td>{{ data.location }}</td>
+                        <td>{{ data.temperature|floatformat:1 }}°C</td>
+                        <td>{{ data.humidity|floatformat:0 }}%</td>
+                        <td>
+                            <span class="badge {% if data.air_quality_index > 100 %}bg-danger{% elif data.air_quality_index > 50 %}bg-warning{% else %}bg-success{% endif %}">
+                                {{ data.air_quality_index }}
+                            </span>
+                        </td>
+                        <td>{{ data.get_season_display }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% else %}
+        <p class="text-muted text-center">No environmental data available</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

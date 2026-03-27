@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h1>
+        <p class="text-muted mb-0">System Overview</p>
+    </div>
+    <div>
+        <a href="{% url 'data_upload' %}" class="btn btn-primary">
+            <i class="bi bi-upload me-2"></i>Upload Data
+        </a>
+        <a href="{% url 'generate_report' %}" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-plus me-2"></i>Generate Report
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-primary">{{ total_patients }}</div>
+                        <div class="stat-label">Total Patients</div>
+                    </div>
+                    <div class="display-4 text-primary opacity-25">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-info">{{ total_wards }}</div>
+                        <div class="stat-label">Active Wards</div>
+                    </div>
+                    <div class="display-4 text-info opacity-25">
+                        <i class="bi bi-building"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-danger">{{ high_risk_count }}</div>
+                        <div class="stat-label">High Risk</div>
+                    </div>
+                    <div class="display-4 text-danger opacity-25">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-warning">{{ medium_risk_count }}</div>
+                        <div class="stat-label">Medium Risk</div>
+                    </div>
+                    <div class="display-4 text-warning opacity-25">
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Admin Quick Actions -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear me-2"></i>Admin Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-plus me-2"></i>Add New User
+                    </a>
+                    <a href="{% url 'ward_create' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-building me-2"></i>Add New Ward
+                    </a>
+                    <a href="{% url 'data_upload' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-upload me-2"></i>Upload Data
+                    </a>
+                    <a href="{% url 'model_info' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-cpu me-2"></i>ML Model Info
+                    </a>
+                    <a href="{% url 'retrain_model' %}" class="btn btn-outline-warning">
+                        <i class="bi bi-arrow-repeat me-2"></i>Retrain Model
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Alerts -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-bell text-danger me-2"></i>Active Alerts</h5>
+                <a href="{% url 'alert_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if active_alerts %}
+                <div class="list-group list-group-flush">
+                    {% for alert in active_alerts %}
+                    <a href="{% url 'alert_detail' alert.id %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between">
+                            <span class="badge bg-{{ alert.css_class }}">{{ alert.alert_type }}</span>
+                            <small>{{ alert.created_at|timesince }} ago</small>
+                        </div>
+                        <small class="d-block mt-1">{{ alert.title|truncatechars:40 }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">No active alerts</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Data -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-download me-2"></i>Export Data</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <a href="{% url 'export_data' 'patients' %}" class="btn btn-outline-success">
+                        <i class="bi bi-file-earmark-spreadsheet me-2"></i>Export Patients (CSV)
+                    </a>
+                    <a href="{% url 'export_data' 'predictions' %}" class="btn btn-outline-success">
+                        <i class="bi bi-file-earmark-spreadsheet me-2"></i>Export Predictions (CSV)
+                    </a>
+                    <a href="{% url 'export_data' 'alerts' %}" class="btn btn-outline-success">
+                        <i class="bi bi-file-earmark-spreadsheet me-2"></i>Export Alerts (CSV)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ward Overview -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-building me-2"></i>Ward Overview</h5>
+                <a href="{% url 'ward_list' %}" class="btn btn-sm btn-outline-primary">Manage Wards</a>
+            </div>
+            <div class="card-body">
+                {% if ward_stats %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ward</th>
+                                <th>Type</th>
+                                <th>Patients</th>
+                                <th>Infections</th>
+                                <th>Occupancy</th>
+                                <th>Risk Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ward in ward_stats %}
+                            <tr>
+                                <td>{{ ward.name }}</td>
+                                <td>{{ ward.get_ward_type_display }}</td>
+                                <td>{{ ward.patient_count }}</td>
+                                <td>{{ ward.infection_count }}</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar {% if ward.occupancy_rate > 90 %}bg-danger{% elif ward.occupancy_rate > 75 %}bg-warning{% else %}bg-success{% endif %}" 
+                                             style="width: {{ ward.occupancy_rate }}%;">
+                                            {{ ward.occupancy_rate }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge {% if ward.risk_score > 0.6 %}bg-danger{% elif ward.risk_score > 0.3 %}bg-warning{% else %}bg-success{% endif %}">
+                                        {{ ward.risk_score|floatformat:2 }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'ward_update' ward.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">No wards configured</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

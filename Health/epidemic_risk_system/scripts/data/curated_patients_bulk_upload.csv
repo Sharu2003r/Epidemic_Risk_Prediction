@@ -1,0 +1,18 @@
+first_name,last_name,date_of_birth,gender,phone,ward,has_chronic_disease,has_respiratory_condition,has_diabetes
+Asha,Nair,1958-08-14,F,9876501001,General Medicine Ward,true,false,true
+Rakesh,Menon,1949-01-05,M,9876501002,ICU Adult,true,false,false
+Meera,Joshi,1982-11-22,F,9876501003,Emergency Ward,true,true,false
+Imran,Ali,1971-06-17,M,9876501004,Isolation Ward,true,true,false
+Kavya,Rao,2019-02-10,F,9876501005,Pediatric Ward,false,true,false
+Sanjay,Patel,1963-10-29,M,9876501006,Respiratory Care Unit,true,true,true
+Nisha,Verma,1993-07-12,F,9876501007,Surgical Recovery Ward,false,false,false
+Farhan,Sheikh,2001-04-02,M,9876501008,General Medicine Ward,false,false,false
+Latha,Iyer,1956-12-03,F,9876501009,ICU Adult,true,false,true
+Rahul,Das,1988-09-28,M,9876501010,Respiratory Care Unit,false,true,false
+Priya,Sen,1978-03-03,F,9876501011,Isolation Ward,true,false,false
+Arjun,Kapoor,1968-05-25,M,9876501012,General Medicine Ward,true,false,true
+Zoya,Khan,2017-12-11,F,9876501013,Pediatric Ward,false,false,false
+Dev,Malhotra,1990-01-19,M,9876501014,Surgical Recovery Ward,false,false,false
+Noor,Hassan,1985-08-30,F,9876501015,Respiratory Care Unit,true,true,false
+Anita,Paul,1969-04-07,F,9876501016,Emergency Ward,true,false,false
+Leena,DSouza,1959-09-09,F,9876501017,General Medicine Ward,true,false,true

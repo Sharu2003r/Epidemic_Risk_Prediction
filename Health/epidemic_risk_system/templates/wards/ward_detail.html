@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ ward.name }} - Ward Details{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'ward_list' %}">Wards</a></li>
+                <li class="breadcrumb-item active">{{ ward.name }}</li>
+            </ol>
+        </nav>
+        <h1><i class="bi bi-building me-2"></i>{{ ward.name }}</h1>
+    </div>
+    <a href="{% url 'ward_update' ward.id %}" class="btn btn-primary">
+        <i class="bi bi-pencil me-2"></i>Edit Ward
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Ward Info -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0">Ward Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td class="text-muted">Type</td>
+                        <td>{{ ward.get_ward_type_display }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Floor</td>
+                        <td>{{ ward.floor }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Capacity</td>
+                        <td>{{ ward.capacity }} beds</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Current Patients</td>
+                        <td>{{ ward.current_patients }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Occupancy</td>
+                        <td>{{ ward.occupancy_rate|floatformat:1 }}%</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Status</td>
+                        <td>
+                            <span class="badge {% if ward.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                {% if ward.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Stats -->
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Latest Statistics</h5>
+                <a href="{% url 'epidemic_data_list' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-graph-up me-2"></i>View History
+                </a>
+            </div>
+            <div class="card-body">
+                {% if latest_epidemic %}
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0 {% if latest_epidemic.infection_rate > 5 %}text-danger{% elif latest_epidemic.infection_rate > 2 %}text-warning{% else %}text-success{% endif %}">
+                                {{ latest_epidemic.infection_rate|floatformat:1 }}%
+                            </h3>
+                            <small class="text-muted">Infection Rate</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0">{{ latest_epidemic.active_cases }}</h3>
+                            <small class="text-muted">Active Cases</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0">{{ latest_epidemic.new_cases }}</h3>
+                            <small class="text-muted">New Cases</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0">{{ latest_epidemic.recovered_cases }}</h3>
+                            <small class="text-muted">Recovered</small>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-muted small mb-0">
+                    Data from {{ latest_epidemic.date|date:"M d, Y" }}
+                </p>
+                {% else %}
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0 {% if ward.infection_rate > 5 %}text-danger{% elif ward.infection_rate > 2 %}text-warning{% else %}text-success{% endif %}">
+                                {{ ward.infection_rate|floatformat:1 }}%
+                            </h3>
+                            <small class="text-muted">Infection Rate (ward)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0">{{ ward.infection_count }}</h3>
+                            <small class="text-muted">Total Infections</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0">{{ ward.current_patients }}</h3>
+                            <small class="text-muted">Current Patients</small>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-muted small mb-0">Ward level snapshot (no recent daily stats)</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Environmental Data -->
+<div class="row g-4 mt-2">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-thermometer-half me-2"></i>Environmental Data</h5>
+                <a href="{% url 'environmental_data_list' %}" class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+            </div>
+            <div class="card-body">
+                {% if latest_environmental %}
+                <div class="row text-center">
+                    <div class="col-4">
+                        <h4 class="mb-0">{{ latest_environmental.temperature|floatformat:1 }}°C</h4>
+                        <small class="text-muted">Temperature</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="mb-0">{{ latest_environmental.humidity|floatformat:0 }}%</h4>
+                        <small class="text-muted">Humidity</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="mb-0 {% if latest_environmental.air_quality_index > 100 %}text-danger{% elif latest_environmental.air_quality_index > 50 %}text-warning{% else %}text-success{% endif %}">{{ latest_environmental.air_quality_index }}</h4>
+                        <small class="text-muted">Air Quality</small>
+                    </div>
+                </div>
+                <hr>
+                <p class="mb-1"><strong>Season:</strong> {{ latest_environmental.get_season_display }}</p>
+                <p class="mb-0"><strong>Location:</strong> {{ latest_environmental.location }}</p>
+                <p class="text-muted small mt-2">Data from {{ latest_environmental.date|date:"M d, Y" }}</p>
+                {% else %}
+                <p class="text-muted text-center mb-0">No environmental data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Patients in Ward -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-people me-2"></i>Patients in Ward</h5>
+            </div>
+            <div class="card-body">
+                {% if patients %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Bed</th>
+                                <th>Risk</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for patient in patients|slice:":5" %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'patient_detail' patient.patient_id %}">
+                                        {{ patient.full_name }}
+                                    </a>
+                                </td>
+                                <td>{{ patient.bed_number|default:"-" }}</td>
+                                <td>
+                                    <span class="risk-badge {{ patient.risk_level }}">
+                                        {{ patient.risk_level|capfirst }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if patients.count > 5 %}
+                <a href="{% url 'patient_list' %}?ward={{ ward.id }}" class="btn btn-sm btn-outline-primary w-100">
+                    View All {{ patients.count }} Patients
+                </a>
+                {% endif %}
+                {% else %}
+                <p class="text-muted text-center mb-0">No patients in this ward</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Infection Rate Chart -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Infection Rate Trend (Last 30 Days)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="infectionTrendChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Infection Rate Trend Chart
+const trendCtx = document.getElementById('infectionTrendChart').getContext('2d');
+new Chart(trendCtx, {
+    type: 'line',
+    data: {
+        labels: {{ trend_dates|safe }},
+        datasets: [{
+            label: 'Infection Rate (%)',
+            data: {{ trend_rates|safe }},
+            borderColor: 'rgba(255, 99, 132, 1)',
+            backgroundColor: 'rgba(255, 99, 132, 0.1)',
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Infection Rate (%)'
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

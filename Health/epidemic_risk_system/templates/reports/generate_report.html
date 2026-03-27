@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Generate Report - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-plus-circle me-2"></i>Generate Report</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Report Type *</label>
+                        <select name="report_type" class="form-control" required>
+                            <option value="">Select Report Type</option>
+                            <option value="daily" {% if request.GET.type == 'daily' %}selected{% endif %}>Daily Summary</option>
+                            <option value="weekly" {% if request.GET.type == 'weekly' %}selected{% endif %}>Weekly Report</option>
+                            <option value="ward" {% if request.GET.type == 'ward' %}selected{% endif %}>Ward Report</option>
+                            <option value="outbreak" {% if request.GET.type == 'outbreak' %}selected{% endif %}>Outbreak Report</option>
+                            <option value="custom" {% if request.GET.type == 'custom' %}selected{% endif %}>Custom Report</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Report Title *</label>
+                        <input type="text" name="title" class="form-control" required 
+                               placeholder="Enter report title">
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Start Date *</label>
+                            <input type="date" name="start_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">End Date *</label>
+                            <input type="date" name="end_date" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Ward (Optional)</label>
+                        <select name="ward" class="form-control">
+                            <option value="">All Wards</option>
+                            {% for ward in wards %}
+                            <option value="{{ ward.id }}">{{ ward.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3" 
+                                  placeholder="Optional description for this report"></textarea>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Include Sections</label>
+                        <div class="form-check">
+                            <input type="checkbox" name="include_risk_summary" class="form-check-input" checked>
+                            <label class="form-check-label">Risk Summary</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="include_ward_analysis" class="form-check-input" checked>
+                            <label class="form-check-label">Ward Analysis</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="include_patient_list" class="form-check-input">
+                            <label class="form-check-label">High Risk Patient List</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="include_predictions" class="form-check-input">
+                            <label class="form-check-label">Prediction Details</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="include_alerts" class="form-check-input">
+                            <label class="form-check-label">Alert Summary</label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'report_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-lg me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-file-earmark-plus me-2"></i>Generate Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Report Types</h5>
+            </div>
+            <div class="card-body">
+                <dl>
+                    <dt><i class="bi bi-calendar-day text-primary me-2"></i>Daily Summary</dt>
+                    <dd class="text-muted small">Overview of today's risk levels and alerts</dd>
+                    
+                    <dt><i class="bi bi-calendar-week text-success me-2"></i>Weekly Report</dt>
+                    <dd class="text-muted small">7-day trend analysis and comparisons</dd>
+                    
+                    <dt><i class="bi bi-building text-info me-2"></i>Ward Report</dt>
+                    <dd class="text-muted small">Detailed analysis for specific ward</dd>
+                    
+                    <dt><i class="bi bi-virus text-danger me-2"></i>Outbreak Report</dt>
+                    <dd class="text-muted small">Infection spread analysis and patterns</dd>
+                    
+                    <dt><i class="bi bi-gear text-secondary me-2"></i>Custom Report</dt>
+                    <dd class="text-muted small">Configure your own report parameters</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

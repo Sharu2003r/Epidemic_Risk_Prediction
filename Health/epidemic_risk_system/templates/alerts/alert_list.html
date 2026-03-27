@@ -1,0 +1,577 @@
+{% extends 'base.html' %}
+
+{% block title %}Alerts - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<style>
+    .alerts-header {
+        background: linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #dc2626 100%);
+        border-radius: 24px;
+        padding: 2rem 2.5rem;
+        color: white;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .alerts-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    
+    .alerts-header h1 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .alerts-header p {
+        opacity: 0.9;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .btn-critical-alerts {
+        background: white;
+        color: #dc2626;
+        border: none;
+        padding: 0.6rem 1.25rem;
+        border-radius: 12px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .btn-critical-alerts:hover {
+        background: #fef2f2;
+        color: #b91c1c;
+        transform: translateY(-2px);
+    }
+    
+    .stat-card-modern {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card-modern:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+    }
+    
+    .stat-card-modern .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .stat-card-modern .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+    
+    .stat-card-modern .stat-label {
+        color: #64748b;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    
+    .filter-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+        border: none;
+    }
+    
+    .filter-card .form-label {
+        font-weight: 700;
+        color: #374151;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .filter-card .form-select {
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-card .form-select:focus {
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+    }
+    
+    .filter-btn {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
+        color: white;
+    }
+    
+    .alerts-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        overflow: hidden;
+        border: none;
+    }
+    
+    .alert-item {
+        padding: 1.5rem;
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+        display: flex;
+        gap: 1rem;
+    }
+    
+    .alert-item:last-child {
+        border-bottom: none;
+    }
+    
+    .alert-item:hover {
+        background: #fafafa;
+    }
+    
+    .alert-item.critical {
+        border-left: 4px solid #dc2626;
+        background: linear-gradient(90deg, #fef2f2, transparent);
+    }
+    
+    .alert-item.high {
+        border-left: 4px solid #f59e0b;
+        background: linear-gradient(90deg, #fffbeb, transparent);
+    }
+    
+    .alert-item.medium {
+        border-left: 4px solid #3b82f6;
+        background: linear-gradient(90deg, #eff6ff, transparent);
+    }
+    
+    .alert-item.resolved {
+        border-left: 4px solid #10b981;
+        opacity: 0.7;
+    }
+    
+    .alert-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+    
+    .alert-icon.critical {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #dc2626;
+    }
+    
+    .alert-icon.high {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #f59e0b;
+    }
+    
+    .alert-icon.medium {
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        color: #3b82f6;
+    }
+    
+    .alert-icon.resolved {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #10b981;
+    }
+    
+    .alert-content {
+        flex: 1;
+    }
+    
+    .alert-content h5 {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+    }
+    
+    .alert-content p {
+        color: #64748b;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .alert-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.8rem;
+        color: #94a3b8;
+    }
+    
+    .alert-meta a {
+        color: #6366f1;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    
+    .alert-meta a:hover {
+        text-decoration: underline;
+    }
+    
+    .alert-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.75rem;
+    }
+    
+    .status-pill {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    
+    .status-pill.active {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #dc2626;
+    }
+    
+    .status-pill.acknowledged {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #d97706;
+    }
+    
+    .status-pill.resolved {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #059669;
+    }
+    
+    .action-btn-group {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .action-btn.view {
+        border-color: #6366f1;
+        color: #6366f1;
+    }
+    
+    .action-btn.view:hover {
+        background: #6366f1;
+        color: white;
+    }
+    
+    .action-btn.resolve {
+        border-color: #10b981;
+        color: #10b981;
+    }
+    
+    .action-btn.resolve:hover {
+        background: #10b981;
+        color: white;
+    }
+    
+    .pagination-modern {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 1.5rem;
+    }
+    
+    .pagination-modern .page-link {
+        border-radius: 10px;
+        padding: 0.75rem 1.25rem;
+        border: 2px solid #e5e7eb;
+        color: #374151;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    
+    .pagination-modern .page-link:hover {
+        border-color: #f59e0b;
+        color: #f59e0b;
+        background: #fffbeb;
+    }
+    
+    .pagination-modern .active .page-link {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border-color: transparent;
+        color: white;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        border-radius: 30px;
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+    
+    .empty-state-icon i {
+        font-size: 3rem;
+        color: #f59e0b;
+    }
+</style>
+
+<!-- Header Section -->
+<div class="alerts-header">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1><i class="bi bi-bell-fill me-2"></i>Alert Management</h1>
+            <p>Monitor and respond to system-generated risk alerts in real-time</p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <a href="{% url 'critical_alerts' %}" class="btn btn-critical-alerts">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>Critical Alerts
+                {% if critical_count > 0 %}
+                <span class="badge bg-danger ms-1">{{ critical_count }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card-modern">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                    <i class="bi bi-exclamation-octagon"></i>
+                </div>
+                <div>
+                    <div class="stat-value text-danger">{{ critical_count }}</div>
+                    <div class="stat-label">Critical Alerts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card-modern">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div>
+                    <div class="stat-value text-warning">{{ high_count }}</div>
+                    <div class="stat-label">High Priority</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card-modern">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                    <i class="bi bi-info-circle"></i>
+                </div>
+                <div>
+                    <div class="stat-value text-primary">{{ medium_count }}</div>
+                    <div class="stat-label">Medium Priority</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card-modern">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <div class="stat-value text-success">{{ resolved_count }}</div>
+                    <div class="stat-label">Resolved</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-card">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">
+                <i class="bi bi-flag me-1"></i>Priority Level
+            </label>
+            <select name="priority" class="form-select">
+                <option value="">All Priorities</option>
+                <option value="critical" {% if priority_filter == 'critical' %}selected{% endif %}>Critical</option>
+                <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+                <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+                <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">
+                <i class="bi bi-activity me-1"></i>Status
+            </label>
+            <select name="status" class="form-select">
+                <option value="">All Status</option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                <option value="acknowledged" {% if status_filter == 'acknowledged' %}selected{% endif %}>Acknowledged</option>
+                <option value="resolved" {% if status_filter == 'resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">
+                <i class="bi bi-tag me-1"></i>Alert Type
+            </label>
+            <select name="type" class="form-select">
+                <option value="">All Types</option>
+                <option value="critical" {% if type_filter == 'critical' %}selected{% endif %}>Critical</option>
+                <option value="warning" {% if type_filter == 'warning' %}selected{% endif %}>Warning</option>
+                <option value="info" {% if type_filter == 'info' %}selected{% endif %}>Info</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn filter-btn w-100">
+                <i class="bi bi-funnel me-2"></i>Apply Filters
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Alerts List -->
+<div class="alerts-card">
+    {% if alerts %}
+    {% for alert in alerts %}
+    <div class="alert-item {% if alert.priority == 4 %}critical{% elif alert.priority == 3 %}high{% elif alert.status == 'resolved' %}resolved{% else %}medium{% endif %}">
+        <div class="alert-icon {% if alert.priority == 4 %}critical{% elif alert.priority == 3 %}high{% elif alert.status == 'resolved' %}resolved{% else %}medium{% endif %}">
+            {% if alert.priority == 4 %}
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            {% elif alert.priority == 3 %}
+            <i class="bi bi-exclamation-circle-fill"></i>
+            {% elif alert.status == 'resolved' %}
+            <i class="bi bi-check-circle-fill"></i>
+            {% else %}
+            <i class="bi bi-info-circle-fill"></i>
+            {% endif %}
+        </div>
+        
+        <div class="alert-content">
+            <h5>{{ alert.title }}</h5>
+            <p>{{ alert.message|truncatewords:30 }}</p>
+            <div class="alert-meta">
+                {% if alert.patient %}
+                <span>
+                    <i class="bi bi-person me-1"></i>
+                    <a href="{% url 'patient_detail' alert.patient.patient_id %}">{{ alert.patient.full_name }}</a>
+                </span>
+                {% endif %}
+                {% if alert.ward %}
+                <span><i class="bi bi-building me-1"></i>{{ alert.ward.name }}</span>
+                {% endif %}
+                <span><i class="bi bi-clock me-1"></i>{{ alert.created_at|timesince }} ago</span>
+            </div>
+        </div>
+        
+        <div class="alert-actions">
+            <span class="status-pill {{ alert.status }}">
+                {{ alert.get_status_display }}
+            </span>
+            <div class="action-btn-group">
+                <a href="{% url 'alert_detail' alert.id %}" class="action-btn view" title="View Details">
+                    <i class="bi bi-eye"></i>
+                </a>
+                {% if alert.status != 'resolved' %}
+                <a href="{% url 'resolve_alert' alert.id %}" class="action-btn resolve" title="Resolve Alert">
+                    <i class="bi bi-check-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    
+    <!-- Pagination -->
+    <nav class="pagination-modern">
+        <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&priority={{ priority_filter }}&status={{ status_filter }}&type={{ type_filter }}">
+                    <i class="bi bi-chevron-left me-1"></i> Previous
+                </a>
+            </li>
+            {% endif %}
+            <li class="page-item active">
+                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&priority={{ priority_filter }}&status={{ status_filter }}&type={{ type_filter }}">
+                    Next <i class="bi bi-chevron-right ms-1"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="bi bi-bell-slash"></i>
+        </div>
+        <h4 class="fw-bold mb-2">No Alerts Found</h4>
+        <p class="text-muted">All systems are operating normally. No alerts to display.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

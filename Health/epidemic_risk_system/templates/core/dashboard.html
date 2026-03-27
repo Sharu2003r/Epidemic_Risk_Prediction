@@ -1,0 +1,496 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<style>
+    .welcome-banner {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+        border-radius: 24px;
+        padding: 2.5rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    
+    .welcome-banner::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    
+    .welcome-banner::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: 10%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    
+    .welcome-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .welcome-banner h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+    
+    .welcome-banner .role-badge {
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .stat-card-modern {
+        background: white;
+        border-radius: 20px;
+        padding: 1.75rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+    
+    .stat-card-modern:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    }
+    
+    .stat-card-modern .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        margin-bottom: 1rem;
+    }
+    
+    .stat-card-modern .stat-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-card-modern .stat-label {
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    .stat-card-modern .stat-trend {
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        font-size: 0.85rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+    }
+    
+    .stat-trend.up {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+    
+    .stat-trend.down {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    
+    .quick-action-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        border: 2px solid transparent;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+    
+    .quick-action-card:hover {
+        transform: translateY(-5px);
+        border-color: #6366f1;
+        color: inherit;
+    }
+    
+    .quick-action-card .action-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        color: white;
+        margin-bottom: 1rem;
+    }
+    
+    .quick-action-card h6 {
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    
+    .quick-action-card p {
+        color: #64748b;
+        font-size: 0.85rem;
+        margin: 0;
+    }
+    
+    .recent-activity {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+    
+    .activity-item {
+        display: flex;
+        align-items: start;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    
+    .activity-content h6 {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
+    }
+    
+    .activity-content p {
+        color: #64748b;
+        font-size: 0.85rem;
+        margin: 0;
+    }
+    
+    .profile-card-modern {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+    
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 25px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2.5rem;
+        color: white;
+        font-weight: 700;
+    }
+    
+    .profile-card-modern h5 {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .profile-info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .profile-info-item:last-child {
+        border-bottom: none;
+    }
+    
+    .profile-info-item .label {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+    
+    .profile-info-item .value {
+        font-weight: 600;
+    }
+    
+    .alert-summary-card {
+        background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        border-radius: 16px;
+        padding: 1.25rem;
+        border-left: 4px solid #ef4444;
+    }
+    
+    .alert-summary-card.warning {
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        border-left-color: #f59e0b;
+    }
+    
+    .alert-summary-card.success {
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        border-left-color: #10b981;
+    }
+</style>
+
+<!-- Welcome Banner -->
+<div class="welcome-banner">
+    <div class="welcome-content">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1>Welcome back, {{ user.first_name|default:user.username }}! 👋</h1>
+                <p class="opacity-90 mb-3">Here's what's happening in your hospital today</p>
+                <span class="role-badge">
+                    <i class="bi bi-person-badge"></i>
+                    {{ profile.get_role_display }}
+                </span>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <p class="mb-1 opacity-75"><i class="bi bi-calendar3 me-2"></i>{% now "l, F d, Y" %}</p>
+                <p class="mb-0 opacity-75"><i class="bi bi-clock me-2"></i>{% now "h:i A" %}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="stat-value" style="color: #6366f1;">{{ total_patients|default:0 }}</div>
+            <div class="stat-label">Total Patients</div>
+            <span class="stat-trend up"><i class="bi bi-arrow-up me-1"></i>Active</span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="stat-value" style="color: #ef4444;">{{ high_risk_count|default:0 }}</div>
+            <div class="stat-label">High Risk Patients</div>
+            <span class="stat-trend down"><i class="bi bi-exclamation me-1"></i>Alert</span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <i class="bi bi-bell"></i>
+            </div>
+            <div class="stat-value" style="color: #f59e0b;">{{ unresolved_alerts|default:0 }}</div>
+            <div class="stat-label">Pending Alerts</div>
+            <span class="stat-trend {% if unresolved_alerts > 5 %}down{% else %}up{% endif %}">
+                <i class="bi bi-{% if unresolved_alerts > 5 %}exclamation{% else %}check{% endif %} me-1"></i>
+                {% if unresolved_alerts > 5 %}Needs Attention{% else %}Good{% endif %}
+            </span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <i class="bi bi-building"></i>
+            </div>
+            <div class="stat-value" style="color: #10b981;">{{ total_wards|default:0 }}</div>
+            <div class="stat-label">Active Wards</div>
+            <span class="stat-trend up"><i class="bi bi-check me-1"></i>Monitored</span>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge text-warning me-2"></i>Quick Actions</h5>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a href="{% url 'patient_list' %}" class="quick-action-card">
+            <div class="action-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+                <i class="bi bi-people"></i>
+            </div>
+            <h6>View Patients</h6>
+            <p>Browse and manage patient records</p>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a href="{% url 'predict_all_patients' %}" class="quick-action-card">
+            <div class="action-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <i class="bi bi-lightning"></i>
+            </div>
+            <h6>Run Predictions</h6>
+            <p>Predict risk for all patients</p>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a href="{% url 'alert_list' %}" class="quick-action-card">
+            <div class="action-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <i class="bi bi-bell"></i>
+            </div>
+            <h6>View Alerts</h6>
+            <p>Check active risk alerts</p>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a href="{% url 'risk_dashboard' %}" class="quick-action-card">
+            <div class="action-icon" style="background: linear-gradient(135deg, #ec4899, #db2777);">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <h6>Risk Dashboard</h6>
+            <p>Analytics and insights</p>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Profile Card -->
+    <div class="col-lg-4">
+        <div class="profile-card-modern">
+            <div class="profile-avatar">
+                {{ user.first_name|slice:":1"|upper|default:user.username|slice:":1"|upper }}
+            </div>
+            <h5>{{ user.first_name }} {{ user.last_name|default:user.username }}</h5>
+            <span class="badge bg-primary bg-opacity-10 text-primary mb-4">{{ profile.get_role_display }}</span>
+            
+            <div class="text-start">
+                <div class="profile-info-item">
+                    <span class="label"><i class="bi bi-envelope me-2"></i>Email</span>
+                    <span class="value">{{ user.email|default:"Not set" }}</span>
+                </div>
+                <div class="profile-info-item">
+                    <span class="label"><i class="bi bi-building me-2"></i>Department</span>
+                    <span class="value">{{ profile.department|default:"Not specified" }}</span>
+                </div>
+                <div class="profile-info-item">
+                    <span class="label"><i class="bi bi-telephone me-2"></i>Phone</span>
+                    <span class="value">{{ profile.phone|default:"Not set" }}</span>
+                </div>
+            </div>
+            
+            <a href="{% url 'profile' %}" class="btn btn-primary w-100 mt-4">
+                <i class="bi bi-pencil me-2"></i>Edit Profile
+            </a>
+        </div>
+    </div>
+    
+    <!-- Alert Summary -->
+    <div class="col-lg-8">
+        <div class="recent-activity">
+            <h5 class="fw-bold mb-4"><i class="bi bi-activity text-primary me-2"></i>System Overview</h5>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="alert-summary-card">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-danger bg-opacity-20 p-2 me-3">
+                                <i class="bi bi-exclamation-triangle text-danger"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0 fw-bold text-danger">{{ critical_alerts|default:0 }}</h4>
+                                <small class="text-muted">Critical Alerts</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="alert-summary-card warning">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-warning bg-opacity-20 p-2 me-3">
+                                <i class="bi bi-exclamation-circle text-warning"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0 fw-bold text-warning">{{ medium_risk_count|default:0 }}</h4>
+                                <small class="text-muted">Medium Risk</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="alert-summary-card success">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-success bg-opacity-20 p-2 me-3">
+                                <i class="bi bi-check-circle text-success"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0 fw-bold text-success">{{ low_risk_count|default:0 }}</h4>
+                                <small class="text-muted">Low Risk</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <h6 class="fw-bold text-muted mb-3">Recent Activity</h6>
+            
+            <div class="activity-item">
+                <div class="activity-icon" style="background: linear-gradient(135deg, #dbeafe, #bfdbfe);">
+                    <i class="bi bi-activity text-primary"></i>
+                </div>
+                <div class="activity-content">
+                    <h6>System Ready</h6>
+                    <p>All modules are functioning normally</p>
+                </div>
+            </div>
+            
+            <div class="activity-item">
+                <div class="activity-icon" style="background: linear-gradient(135deg, #dcfce7, #bbf7d0);">
+                    <i class="bi bi-cpu text-success"></i>
+                </div>
+                <div class="activity-content">
+                    <h6>ML Model Active</h6>
+                    <p>Random Forest model ready for predictions</p>
+                </div>
+            </div>
+            
+            <div class="activity-item">
+                <div class="activity-icon" style="background: linear-gradient(135deg, #fef3c7, #fde68a);">
+                    <i class="bi bi-shield-check text-warning"></i>
+                </div>
+                <div class="activity-content">
+                    <h6>Monitoring Active</h6>
+                    <p>24/7 patient risk monitoring enabled</p>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <a href="{% url 'daily_summary' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-file-text me-2"></i>View Full Report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

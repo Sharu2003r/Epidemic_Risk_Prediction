@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Ward Data - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'ward_list' %}">Wards</a></li>
+            <li class="breadcrumb-item active">Upload Data</li>
+        </ol>
+    </nav>
+    <h1><i class="bi bi-upload me-2"></i>Upload Ward Data</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-virus me-2"></i>Epidemic Data</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="data_type" value="epidemic">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Date *</label>
+                        <input type="date" name="date" class="form-control" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Active Cases</label>
+                            <input type="number" name="active_cases" class="form-control" min="0" value="0">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">New Cases</label>
+                            <input type="number" name="new_cases" class="form-control" min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Recovered</label>
+                            <input type="number" name="recovered_cases" class="form-control" min="0" value="0">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Infection Rate (%)</label>
+                            <input type="number" name="infection_rate" class="form-control" step="0.01" min="0" max="100">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Pathogen Type</label>
+                        <input type="text" name="pathogen_type" class="form-control" placeholder="e.g., Influenza, COVID-19">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-lg me-2"></i>Save Epidemic Data
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-thermometer-half me-2"></i>Environmental Data</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="data_type" value="environmental">
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Temperature (°C)</label>
+                            <input type="number" name="temperature" class="form-control" step="0.1" value="22">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Humidity (%)</label>
+                            <input type="number" name="humidity" class="form-control" step="0.1" min="0" max="100" value="50">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Air Quality Index</label>
+                            <input type="number" name="air_quality_index" class="form-control" min="0" max="500" value="50">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Ventilation Rate (ACH)</label>
+                            <input type="number" name="ventilation_rate" class="form-control" step="0.1" min="0" value="6">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" name="uv_sterilization" class="form-check-input" id="uv">
+                            <label class="form-check-label" for="uv">UV Sterilization Active</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="surface_cleaned" class="form-check-input" id="cleaned" checked>
+                            <label class="form-check-label" for="cleaned">Surface Cleaned</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-lg me-2"></i>Save Environmental Data
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

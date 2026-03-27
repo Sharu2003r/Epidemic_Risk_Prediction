@@ -1,0 +1,630 @@
+{% extends 'base.html' %}
+
+{% block title %}Patients - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<style>
+    .patient-header {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+        border-radius: 24px;
+        padding: 2rem 2.5rem;
+        color: white;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .patient-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    
+    .patient-header h1 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .patient-header p {
+        opacity: 0.9;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .header-actions {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .header-actions .btn {
+        padding: 0.6rem 1.25rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-add-patient {
+        background: white;
+        color: #6366f1;
+        border: none;
+    }
+    
+    .btn-add-patient:hover {
+        background: #f0f0ff;
+        color: #4f46e5;
+        transform: translateY(-2px);
+    }
+    
+    .btn-bulk-upload {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        border: 2px solid rgba(255,255,255,0.4);
+    }
+    
+    .btn-bulk-upload:hover {
+        background: rgba(255,255,255,0.3);
+        color: white;
+    }
+    
+    .filter-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+        border: none;
+    }
+    
+    .filter-card .form-label {
+        font-weight: 700;
+        color: #374151;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .filter-card .form-control,
+    .filter-card .form-select {
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-card .form-control:focus,
+    .filter-card .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+    
+    .filter-btn {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+        color: white;
+    }
+    
+    .patient-table-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        overflow: hidden;
+        border: none;
+    }
+    
+    .patient-table {
+        margin: 0;
+    }
+    
+    .patient-table thead {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    }
+    
+    .patient-table thead th {
+        font-weight: 700;
+        color: #374151;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        padding: 1.25rem 1rem;
+        border: none;
+    }
+    
+    .patient-table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .patient-table tbody tr {
+        transition: all 0.2s ease;
+    }
+    
+    .patient-table tbody tr:hover {
+        background: #fafaff;
+    }
+    
+    .patient-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+    
+    .patient-id-link {
+        color: #6366f1;
+        font-weight: 700;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    
+    .patient-id-link:hover {
+        color: #4f46e5;
+    }
+    
+    .ward-badge {
+        background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+        color: #4338ca;
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+    
+    .status-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+    
+    .status-admitted {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #047857;
+    }
+    
+    .status-critical {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #dc2626;
+    }
+    
+    .status-discharged {
+        background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+        color: #4b5563;
+    }
+    
+    .vulnerability-bar {
+        width: 100px;
+        height: 8px;
+        border-radius: 4px;
+        background: #e5e7eb;
+        overflow: hidden;
+    }
+    
+    .vulnerability-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+    
+    .vulnerability-high {
+        background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+    
+    .vulnerability-medium {
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+    
+    .vulnerability-low {
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+    
+    .risk-pill {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .risk-high {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #dc2626;
+    }
+    
+    .risk-medium {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #d97706;
+    }
+    
+    .risk-low {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #059669;
+    }
+    
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid;
+        transition: all 0.2s ease;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .action-btn.view {
+        border-color: #6366f1;
+        color: #6366f1;
+    }
+    
+    .action-btn.view:hover {
+        background: #6366f1;
+        color: white;
+    }
+    
+    .action-btn.edit {
+        border-color: #64748b;
+        color: #64748b;
+    }
+    
+    .action-btn.edit:hover {
+        background: #64748b;
+        color: white;
+    }
+    
+    .action-btn.predict {
+        border-color: #f59e0b;
+        color: #f59e0b;
+    }
+    
+    .action-btn.predict:hover {
+        background: #f59e0b;
+        color: white;
+    }
+    
+    .pagination-modern {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 1.5rem;
+    }
+    
+    .pagination-modern .page-link {
+        border-radius: 10px;
+        padding: 0.75rem 1.25rem;
+        border: 2px solid #e5e7eb;
+        color: #374151;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    
+    .pagination-modern .page-link:hover {
+        border-color: #6366f1;
+        color: #6366f1;
+        background: #f5f3ff;
+    }
+    
+    .pagination-modern .active .page-link {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border-color: transparent;
+        color: white;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        border-radius: 30px;
+        background: linear-gradient(135deg, #f0f0ff, #e5e7eb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+    
+    .empty-state-icon i {
+        font-size: 3rem;
+        color: #6366f1;
+    }
+    
+    .stats-row {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .stat-chip {
+        background: rgba(255,255,255,0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+</style>
+
+<!-- Header Section -->
+<div class="patient-header">
+    <div class="row align-items-center">
+        <div class="col-lg-7">
+            <h1><i class="bi bi-people-fill me-2"></i>Patient Management</h1>
+            <p>Monitor, manage, and track all patient records in the system</p>
+            <div class="stats-row">
+                <span class="stat-chip">
+                    <i class="bi bi-person-check"></i>
+                    <strong>{{ total_patients }}</strong> Total Patients
+                </span>
+                <span class="stat-chip">
+                    <i class="bi bi-lightning-charge"></i>
+                    <strong>{{ patients_with_predictions }}</strong> With Predictions
+                </span>
+            </div>
+        </div>
+        <div class="col-lg-5 header-actions text-lg-end mt-3 mt-lg-0">
+            <a href="{% url 'patient_create' %}" class="btn btn-add-patient me-2">
+                <i class="bi bi-person-plus me-2"></i>Add Patient
+            </a>
+            <a href="{% url 'patient_bulk_upload' %}" class="btn btn-bulk-upload">
+                <i class="bi bi-upload me-2"></i>Bulk Upload
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Risk Summary Cards (matching predictions page) -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h2 class="mb-0">{{ high_risk_count }}</h2>
+                <p class="mb-0">High Risk</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning">
+            <div class="card-body text-center">
+                <h2 class="mb-0">{{ medium_risk_count }}</h2>
+                <p class="mb-0">Medium Risk</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h2 class="mb-0">{{ low_risk_count }}</h2>
+                <p class="mb-0">Low Risk</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h2 class="mb-0">{{ total_patients }}</h2>
+                <p class="mb-0">Total Patients</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-card">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">
+                <i class="bi bi-search me-1"></i>Search Patients
+            </label>
+            <input type="text" class="form-control" name="search" value="{{ search_query }}" 
+                   placeholder="Search by ID, Name, or Phone...">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">
+                <i class="bi bi-building me-1"></i>Ward
+            </label>
+            <select name="ward" class="form-select">
+                <option value="">All Wards</option>
+                {% for ward in wards %}
+                <option value="{{ ward.id }}" {% if ward_filter == ward.id|stringformat:"s" %}selected{% endif %}>
+                    {{ ward.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">
+                <i class="bi bi-activity me-1"></i>Status
+            </label>
+            <select name="status" class="form-select">
+                <option value="">All Status</option>
+                <option value="admitted" {% if status_filter == 'admitted' %}selected{% endif %}>Admitted</option>
+                <option value="discharged" {% if status_filter == 'discharged' %}selected{% endif %}>Discharged</option>
+                <option value="critical" {% if status_filter == 'critical' %}selected{% endif %}>Critical</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">
+                <i class="bi bi-exclamation-triangle me-1"></i>Risk Level
+            </label>
+            <select name="risk_level" class="form-select">
+                <option value="">All Risks</option>
+                <option value="high" {% if risk_filter == 'high' %}selected{% endif %}>High Risk</option>
+                <option value="medium" {% if risk_filter == 'medium' %}selected{% endif %}>Medium Risk</option>
+                <option value="low" {% if risk_filter == 'low' %}selected{% endif %}>Low Risk</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn filter-btn w-100">
+                <i class="bi bi-funnel me-2"></i>Apply Filters
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Patient Table -->
+<div class="patient-table-card">
+    {% if page_obj %}
+    <div class="table-responsive">
+        <table class="table patient-table">
+            <thead>
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Patient Name</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Ward</th>
+                    <th>Status</th>
+                    <th>Vulnerability</th>
+                    <th>Risk Level</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in page_obj %}
+                <tr>
+                    <td>
+                        <a href="{% url 'patient_detail' patient.patient_id %}" class="patient-id-link">
+                            {{ patient.patient_id }}
+                        </a>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="patient-avatar">
+                                {{ patient.full_name|slice:":1"|upper }}
+                            </div>
+                            <span class="fw-semibold">{{ patient.full_name }}</span>
+                        </div>
+                    </td>
+                    <td><span class="fw-semibold">{{ patient.age }}</span> yrs</td>
+                    <td>{{ patient.get_gender_display }}</td>
+                    <td>
+                        {% if patient.ward %}
+                        <span class="ward-badge">{{ patient.ward.name }}</span>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-badge 
+                            {% if patient.status == 'admitted' %}status-admitted
+                            {% elif patient.status == 'critical' %}status-critical
+                            {% else %}status-discharged{% endif %}">
+                            {{ patient.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="vulnerability-bar">
+                                <div class="vulnerability-fill 
+                                    {% if patient.risk_level == 'high' %}vulnerability-high
+                                    {% elif patient.risk_level == 'medium' %}vulnerability-medium
+                                    {% else %}vulnerability-low{% endif %}" 
+                                     style="width: {{ patient.vulnerability_score|floatformat:0|default:0 }}00%;">
+                                </div>
+                            </div>
+                            <small class="fw-bold">{{ patient.vulnerability_score|floatformat:2 }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="risk-pill 
+                            {% if patient.risk_level == 'high' %}risk-high
+                            {% elif patient.risk_level == 'medium' %}risk-medium
+                            {% else %}risk-low{% endif %}">
+                            {{ patient.risk_level|capfirst }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="{% url 'patient_detail' patient.patient_id %}" 
+                               class="action-btn view" title="View Details">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'patient_update' patient.patient_id %}" 
+                               class="action-btn edit" title="Edit Patient">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'predict_patient_risk' patient.patient_id %}" 
+                               class="action-btn predict" title="Predict Risk">
+                                <i class="bi bi-lightning"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav class="pagination-modern">
+        <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&ward={{ ward_filter }}&status={{ status_filter }}&risk_level={{ risk_filter }}">
+                    <i class="bi bi-chevron-left me-1"></i> Previous
+                </a>
+            </li>
+            {% endif %}
+            
+            <li class="page-item active">
+                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&ward={{ ward_filter }}&status={{ status_filter }}&risk_level={{ risk_filter }}">
+                    Next <i class="bi bi-chevron-right ms-1"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="bi bi-people"></i>
+        </div>
+        <h4 class="fw-bold mb-2">No Patients Found</h4>
+        <p class="text-muted mb-4">Start by adding your first patient to the system</p>
+        <a href="{% url 'patient_create' %}" class="btn filter-btn">
+            <i class="bi bi-person-plus me-2"></i>Add First Patient
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

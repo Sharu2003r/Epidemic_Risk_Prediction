@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Bulk Upload Patients - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-upload me-2"></i>Bulk Upload Patients</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Select CSV File</label>
+                        <input type="file" name="csv_file" class="form-control" accept=".csv" required>
+                        <small class="text-muted">Upload a CSV file with patient data</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-upload me-2"></i>Upload
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">CSV Format</h5>
+            </div>
+            <div class="card-body">
+                <p class="small">Required columns:</p>
+                <ul class="small">
+                    <li>first_name</li>
+                    <li>last_name</li>
+                    <li>date_of_birth (YYYY-MM-DD)</li>
+                    <li>gender (M/F/O)</li>
+                </ul>
+                <p class="small">Optional columns:</p>
+                <ul class="small">
+                    <li>phone</li>
+                    <li>ward</li>
+                    <li>has_chronic_disease (true/false)</li>
+                    <li>has_respiratory_condition (true/false)</li>
+                    <li>has_diabetes (true/false)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

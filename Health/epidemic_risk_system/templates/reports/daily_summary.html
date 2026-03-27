@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Daily Summary - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-calendar-day me-2"></i>Daily Summary</h1>
+        <p class="text-muted mb-0">{{ today|date:"l, F d, Y" }}</p>
+    </div>
+    <button onclick="window.print()" class="btn btn-outline-secondary">
+        <i class="bi bi-printer me-2"></i>Print
+    </button>
+</div>
+
+<!-- Risk Overview -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h1 class="display-4 mb-0">{{ total_patients }}</h1>
+                <p class="mb-0">Total Patients</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h1 class="display-4 mb-0">{{ high_risk }}</h1>
+                <p class="mb-0">High Risk</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning">
+            <div class="card-body text-center">
+                <h1 class="display-4 mb-0">{{ medium_risk }}</h1>
+                <p class="mb-0">Medium Risk</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h1 class="display-4 mb-0">{{ low_risk }}</h1>
+                <p class="mb-0">Low Risk</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Risk Distribution Chart -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Risk Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="riskPieChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Alerts -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-bell me-2"></i>Today's Alerts</h5>
+                <span class="badge bg-danger">{{ alerts_count }}</span>
+            </div>
+            <div class="card-body">
+                {% if today_alerts %}
+                <div class="list-group list-group-flush">
+                    {% for alert in today_alerts|slice:":5" %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>
+                                {% if alert.priority == 'critical' %}
+                                <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>
+                                {% elif alert.priority == 'high' %}
+                                <i class="bi bi-exclamation-circle text-warning me-2"></i>
+                                {% endif %}
+                                {{ alert.title|truncatewords:8 }}
+                            </span>
+                            <small class="text-muted">{{ alert.created_at|time }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">No alerts today</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ward Summary -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-building me-2"></i>Ward Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ward</th>
+                                <th>Patients</th>
+                                <th>Occupancy</th>
+                                <th>High Risk</th>
+                                <th>Medium Risk</th>
+                                <th>Low Risk</th>
+                                <th>Infection Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ward in ward_summary %}
+                            <tr>
+                                <td>{{ ward.name }}</td>
+                                <td>{{ ward.patients }}</td>
+                                <td>
+                                    <div class="progress" style="width: 100px; height: 20px;">
+                                        <div class="progress-bar" style="width: {{ ward.occupancy }}%;">
+                                            {{ ward.occupancy }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-danger">{{ ward.high_risk }}</span></td>
+                                <td><span class="badge bg-warning">{{ ward.medium_risk }}</span></td>
+                                <td><span class="badge bg-success">{{ ward.low_risk }}</span></td>
+                                <td>{{ ward.infection_rate|floatformat:2 }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- High Risk Patients -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle text-danger me-2"></i>High Risk Patients</h5>
+            </div>
+            <div class="card-body">
+                {% if high_risk_patients %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Ward</th>
+                                <th>Age</th>
+                                <th>Vulnerability</th>
+                                <th>Length of Stay</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for patient in high_risk_patients %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'patient_detail' patient.patient_id %}">
+                                        {{ patient.full_name }}
+                                    </a>
+                                </td>
+                                <td>{{ patient.ward.name|default:"-" }}</td>
+                                <td>{{ patient.age }}</td>
+                                <td>{{ patient.vulnerability_score|floatformat:2 }}</td>
+                                <td>{{ patient.get_length_of_stay }} days</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">No high risk patients</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Risk Pie Chart
+const ctx = document.getElementById('riskPieChart').getContext('2d');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+        datasets: [{
+            data: [{{ high_risk }}, {{ medium_risk }}, {{ low_risk }}],
+            backgroundColor: [
+                'rgba(220, 53, 69, 0.8)',
+                'rgba(255, 193, 7, 0.8)',
+                'rgba(40, 167, 69, 0.8)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom' }
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Dashboard - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+        <p class="text-muted mb-0">Welcome back, Dr. {{ user.first_name|default:user.username }}</p>
+    </div>
+    <div>
+        <a href="{% url 'predict_all_patients' %}" class="btn btn-primary">
+            <i class="bi bi-lightning me-2"></i>Run All Predictions
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-primary">{{ total_patients }}</div>
+                        <div class="stat-label">Total Patients</div>
+                    </div>
+                    <div class="display-4 text-primary opacity-25">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-danger">{{ high_risk_count }}</div>
+                        <div class="stat-label">High Risk</div>
+                    </div>
+                    <div class="display-4 text-danger opacity-25">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-warning">{{ medium_risk_count }}</div>
+                        <div class="stat-label">Medium Risk</div>
+                    </div>
+                    <div class="display-4 text-warning opacity-25">
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-success">{{ low_risk_count }}</div>
+                        <div class="stat-label">Low Risk</div>
+                    </div>
+                    <div class="display-4 text-success opacity-25">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Active Alerts -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-bell text-danger me-2"></i>Active Alerts</h5>
+                <a href="{% url 'alert_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if active_alerts %}
+                <div class="list-group list-group-flush">
+                    {% for alert in active_alerts %}
+                    <a href="{% url 'alert_detail' alert.id %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-{{ alert.css_class }} me-2">{{ alert.get_alert_type_display }}</span>
+                                <strong>{{ alert.title }}</strong>
+                            </div>
+                            <small class="text-muted">{{ alert.created_at|timesince }} ago</small>
+                        </div>
+                        <small class="text-muted">
+                            {% if alert.patient %}Patient: {{ alert.patient.full_name }}{% endif %}
+                        </small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-check-circle display-4"></i>
+                    <p class="mt-2">No active alerts</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-activity me-2"></i>Recent Predictions</h5>
+                <a href="{% url 'prediction_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_predictions %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Ward</th>
+                                <th>Risk</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in recent_predictions %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'patient_detail' pred.patient.patient_id %}">
+                                        {{ pred.patient.full_name }}
+                                    </a>
+                                </td>
+                                <td>{{ pred.ward.name|default:"-" }}</td>
+                                <td>
+                                    <span class="risk-badge {{ pred.risk_category }}">
+                                        {{ pred.get_risk_category_display }}
+                                    </span>
+                                </td>
+                                <td>{{ pred.risk_percentage }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-activity display-4"></i>
+                    <p class="mt-2">No predictions yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ward Risk Overview -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-building me-2"></i>Ward Risk Overview</h5>
+                <a href="{% url 'ward_list' %}" class="btn btn-sm btn-outline-primary">Manage Wards</a>
+            </div>
+            <div class="card-body">
+                {% if ward_stats %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ward</th>
+                                <th>Type</th>
+                                <th>Patients</th>
+                                <th>Infections</th>
+                                <th>Occupancy</th>
+                                <th>Risk Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ward in ward_stats %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'ward_detail' ward.id %}">{{ ward.name }}</a>
+                                </td>
+                                <td>{{ ward.get_ward_type_display }}</td>
+                                <td>{{ ward.patient_count }}</td>
+                                <td>
+                                    <span class="{% if ward.infection_count > 5 %}text-danger{% elif ward.infection_count > 2 %}text-warning{% else %}text-success{% endif %}">
+                                        {{ ward.infection_count }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar {% if ward.occupancy_rate > 90 %}bg-danger{% elif ward.occupancy_rate > 75 %}bg-warning{% else %}bg-success{% endif %}" 
+                                             style="width: {{ ward.occupancy_rate }}%;">
+                                            {{ ward.occupancy_rate }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge {% if ward.risk_score > 0.6 %}bg-danger{% elif ward.risk_score > 0.3 %}bg-warning{% else %}bg-success{% endif %}">
+                                        {{ ward.risk_score|floatformat:2 }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <p>No ward data available</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Risk Distribution Chart -->
+<div class="row g-4 mt-2">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Risk Distribution</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="riskDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <a href="{% url 'patient_create' %}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-person-plus me-2"></i>Register New Patient
+                    </a>
+                    <a href="{% url 'predict_all_patients' %}" class="btn btn-outline-warning btn-lg">
+                        <i class="bi bi-lightning me-2"></i>Run All Predictions
+                    </a>
+                    <a href="{% url 'critical_alerts' %}" class="btn btn-outline-danger btn-lg">
+                        <i class="bi bi-exclamation-triangle me-2"></i>View Critical Alerts
+                    </a>
+                    <a href="{% url 'daily_summary' %}" class="btn btn-outline-info btn-lg">
+                        <i class="bi bi-file-text me-2"></i>View Daily Summary
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Risk Distribution Chart
+    const ctx = document.getElementById('riskDistributionChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+            datasets: [{
+                data: [{{ high_risk_count }}, {{ medium_risk_count }}, {{ low_risk_count }}],
+                backgroundColor: ['#dc3545', '#ffc107', '#198754'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

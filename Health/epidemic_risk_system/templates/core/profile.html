@@ -1,0 +1,474 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+        border-radius: 24px;
+        padding: 3rem 2.5rem;
+        color: white;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .profile-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    
+    .profile-header::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: 5%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 30px;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: 800;
+        color: #6366f1;
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    
+    .profile-info {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .profile-info h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+    
+    .profile-info .role-badge {
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .profile-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        overflow: hidden;
+        border: none;
+    }
+    
+    .profile-card .card-header {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        border-bottom: none;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .profile-card .card-header h5 {
+        font-weight: 700;
+        margin: 0;
+        color: #1f2937;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .profile-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .info-row {
+        display: flex;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        width: 160px;
+        color: #64748b;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .info-label i {
+        width: 20px;
+        color: #6366f1;
+    }
+    
+    .info-value {
+        flex: 1;
+        font-weight: 600;
+        color: #1f2937;
+    }
+    
+    .role-pill {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+    
+    .role-admin {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #dc2626;
+    }
+    
+    .role-doctor {
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        color: #2563eb;
+    }
+    
+    .role-infection_control {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #d97706;
+    }
+    
+    .role-nurse {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #059669;
+    }
+    
+    .quick-action-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        overflow: hidden;
+        border: none;
+    }
+    
+    .quick-action-card .card-header {
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        border-bottom: none;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .quick-action-card .card-header h5 {
+        font-weight: 700;
+        margin: 0;
+        color: #059669;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .quick-action-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .action-btn {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        border-radius: 14px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        margin-bottom: 0.75rem;
+    }
+    
+    .action-btn:last-child {
+        margin-bottom: 0;
+    }
+    
+    .action-btn .action-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: white;
+    }
+    
+    .action-btn h6 {
+        font-weight: 700;
+        margin-bottom: 0.1rem;
+    }
+    
+    .action-btn p {
+        color: #64748b;
+        font-size: 0.8rem;
+        margin: 0;
+    }
+    
+    .action-btn.dashboard {
+        background: #f5f3ff;
+        border-color: #e9e5ff;
+    }
+    
+    .action-btn.dashboard:hover {
+        background: #ede9fe;
+        border-color: #c4b5fd;
+    }
+    
+    .action-btn.dashboard .action-icon {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+    }
+    
+    .action-btn.dashboard h6 {
+        color: #4f46e5;
+    }
+    
+    .action-btn.password {
+        background: #fffbeb;
+        border-color: #fef3c7;
+    }
+    
+    .action-btn.password:hover {
+        background: #fef3c7;
+        border-color: #fde68a;
+    }
+    
+    .action-btn.password .action-icon {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+    
+    .action-btn.password h6 {
+        color: #d97706;
+    }
+    
+    .action-btn.logout {
+        background: #fef2f2;
+        border-color: #fee2e2;
+    }
+    
+    .action-btn.logout:hover {
+        background: #fee2e2;
+        border-color: #fecaca;
+    }
+    
+    .action-btn.logout .action-icon {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+    
+    .action-btn.logout h6 {
+        color: #dc2626;
+    }
+    
+    .stats-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        padding: 1.5rem;
+        text-align: center;
+    }
+    
+    .stats-card .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .stats-card h3 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.25rem;
+    }
+    
+    .stats-card p {
+        color: #64748b;
+        font-size: 0.85rem;
+        margin: 0;
+    }
+</style>
+
+<!-- Profile Header -->
+<div class="profile-header">
+    <div class="d-flex align-items-center gap-4 flex-wrap">
+        <div class="profile-avatar">
+            {{ user.first_name|slice:":1"|upper|default:user.username|slice:":1"|upper }}
+        </div>
+        <div class="profile-info">
+            <h1>{{ user.first_name }} {{ user.last_name|default:user.username }}</h1>
+            <p class="opacity-75 mb-2">@{{ user.username }}</p>
+            <span class="role-badge">
+                <i class="bi bi-person-badge"></i>
+                {{ profile.get_role_display }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Profile Information -->
+    <div class="col-lg-8">
+        <div class="profile-card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-person-vcard text-primary"></i> Personal Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-person"></i>
+                        Username
+                    </div>
+                    <div class="info-value">{{ user.username }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-person-badge"></i>
+                        Full Name
+                    </div>
+                    <div class="info-value">{{ user.first_name }} {{ user.last_name|default:"—" }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-envelope"></i>
+                        Email
+                    </div>
+                    <div class="info-value">{{ user.email|default:"Not provided" }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-shield-check"></i>
+                        Role
+                    </div>
+                    <div class="info-value">
+                        <span class="role-pill role-{{ profile.role }}">{{ profile.get_role_display }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="profile-card">
+            <div class="card-header">
+                <h5><i class="bi bi-building text-success"></i> Work Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-building"></i>
+                        Department
+                    </div>
+                    <div class="info-value">{{ profile.department|default:"Not specified" }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-telephone"></i>
+                        Phone
+                    </div>
+                    <div class="info-value">{{ profile.phone|default:"Not specified" }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-hash"></i>
+                        Employee ID
+                    </div>
+                    <div class="info-value">{{ profile.employee_id|default:"Not specified" }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-calendar3"></i>
+                        Member Since
+                    </div>
+                    <div class="info-value">{{ profile.created_at|date:"F d, Y" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="quick-action-card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-lightning-charge"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'dashboard' %}" class="action-btn dashboard">
+                    <div class="action-icon">
+                        <i class="bi bi-speedometer2"></i>
+                    </div>
+                    <div>
+                        <h6>Go to Dashboard</h6>
+                        <p>View your main dashboard</p>
+                    </div>
+                </a>
+                
+                <a href="{% url 'profile_edit' %}" class="action-btn password">
+                    <div class="action-icon">
+                        <i class="bi bi-key"></i>
+                    </div>
+                    <div>
+                        <h6>Edit Profile</h6>
+                        <p>Update your personal and work details</p>
+                    </div>
+                </a>
+                
+                <a href="{% url 'logout' %}" class="action-btn logout">
+                    <div class="action-icon">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </div>
+                    <div>
+                        <h6>Logout</h6>
+                        <p>Sign out of your account</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Role Permissions -->
+        <div class="stats-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <h3 class="text-primary">{{ profile.get_role_display }}</h3>
+            <p>Your access level</p>
+            <hr class="my-3">
+            <div class="text-start">
+                <p class="mb-2 small">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    {% if profile.role == 'admin' %}Full system access{% elif profile.role == 'doctor' %}Patient management{% elif profile.role == 'infection_control' %}Risk monitoring{% else %}View and assist{% endif %}
+                </p>
+                <p class="mb-2 small">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    {% if profile.role == 'admin' %}User management{% elif profile.role == 'doctor' %}Medical records{% elif profile.role == 'infection_control' %}Alert management{% else %}Patient care{% endif %}
+                </p>
+                <p class="mb-0 small">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    {% if profile.role == 'admin' %}System configuration{% elif profile.role == 'doctor' %}Predictions access{% elif profile.role == 'infection_control' %}Reports generation{% else %}Basic operations{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

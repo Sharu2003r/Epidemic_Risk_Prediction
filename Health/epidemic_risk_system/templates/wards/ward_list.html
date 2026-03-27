@@ -1,0 +1,378 @@
+{% extends 'base.html' %}
+
+{% block title %}Wards - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<style>
+    .wards-header {
+        background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+        border-radius: 24px;
+        padding: 2rem 2.5rem;
+        color: white;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .wards-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    
+    .wards-header h1 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .wards-header p {
+        opacity: 0.9;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .btn-add-ward {
+        background: white;
+        color: #059669;
+        border: none;
+        padding: 0.6rem 1.25rem;
+        border-radius: 12px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .btn-add-ward:hover {
+        background: #f0fdf4;
+        color: #047857;
+        transform: translateY(-2px);
+    }
+    
+    .ward-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        overflow: hidden;
+        border: none;
+        height: 100%;
+    }
+    
+    .ward-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    }
+    
+    .ward-card-header {
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        padding: 1.5rem;
+        border-bottom: none;
+    }
+    
+    .ward-name {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+    }
+    
+    .ward-type {
+        color: #059669;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+    }
+    
+    .status-active {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #059669;
+    }
+    
+    .status-inactive {
+        background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+        color: #6b7280;
+    }
+    
+    .ward-card-body {
+        padding: 1.5rem;
+    }
+    
+    .ward-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .ward-stat {
+        text-align: center;
+        padding: 1rem;
+        border-radius: 12px;
+        background: #f8fafc;
+    }
+    
+    .ward-stat-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+    
+    .ward-stat-label {
+        font-size: 0.75rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .occupancy-bar {
+        height: 10px;
+        border-radius: 5px;
+        background: #e5e7eb;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    
+    .occupancy-fill {
+        height: 100%;
+        border-radius: 5px;
+        transition: width 0.5s ease;
+    }
+    
+    .occupancy-fill.high {
+        background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+    
+    .occupancy-fill.medium {
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+    
+    .occupancy-fill.low {
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+    
+    .ward-info {
+        margin-bottom: 1.5rem;
+    }
+    
+    .ward-info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0;
+        color: #4b5563;
+    }
+    
+    .ward-info-item i {
+        width: 20px;
+        color: #6366f1;
+    }
+    
+    .infection-rate {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+    
+    .infection-high {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    
+    .infection-medium {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    
+    .infection-low {
+        background: #d1fae5;
+        color: #059669;
+    }
+    
+    .ward-card-footer {
+        padding: 1rem 1.5rem;
+        background: #f8fafc;
+        display: flex;
+        gap: 0.75rem;
+    }
+    
+    .ward-action-btn {
+        flex: 1;
+        padding: 0.75rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        text-align: center;
+        text-decoration: none;
+        border: 2px solid;
+    }
+    
+    .ward-action-btn.view {
+        background: #6366f1;
+        border-color: #6366f1;
+        color: white;
+    }
+    
+    .ward-action-btn.view:hover {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: white;
+    }
+    
+    .ward-action-btn.edit {
+        background: transparent;
+        border-color: #d1d5db;
+        color: #6b7280;
+    }
+    
+    .ward-action-btn.edit:hover {
+        background: #f3f4f6;
+        border-color: #9ca3af;
+        color: #374151;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+    
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        border-radius: 30px;
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+    
+    .empty-state-icon i {
+        font-size: 3rem;
+        color: #10b981;
+    }
+</style>
+
+<!-- Header Section -->
+<div class="wards-header">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1><i class="bi bi-building-fill me-2"></i>Ward Management</h1>
+            <p>Manage and monitor hospital wards, capacity, and environmental conditions</p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <a href="{% url 'ward_create' %}" class="btn btn-add-ward">
+                <i class="bi bi-plus-circle me-2"></i>Add New Ward
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for ward in wards %}
+    <div class="col-md-6 col-xl-4">
+        <div class="ward-card">
+            <div class="ward-card-header">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="ward-name">{{ ward.name }}</h5>
+                        <span class="ward-type">{{ ward.get_ward_type_display }}</span>
+                    </div>
+                    <span class="status-badge {% if ward.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if ward.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="ward-card-body">
+                <div class="ward-stats">
+                    <div class="ward-stat">
+                        <div class="ward-stat-value text-primary">{{ ward.current_patients }}</div>
+                        <div class="ward-stat-label">Patients</div>
+                    </div>
+                    <div class="ward-stat">
+                        <div class="ward-stat-value text-secondary">{{ ward.capacity }}</div>
+                        <div class="ward-stat-label">Capacity</div>
+                    </div>
+                    <div class="ward-stat">
+                        <div class="ward-stat-value {% if ward.occupancy_rate > 80 %}text-danger{% elif ward.occupancy_rate > 60 %}text-warning{% else %}text-success{% endif %}">
+                            {{ ward.occupancy_rate|floatformat:"-1" }}%
+                        </div>
+                        <div class="ward-stat-label">Occupancy</div>
+                    </div>
+                </div>
+                
+                <div class="occupancy-bar">
+                    <div class="occupancy-fill {% if ward.occupancy_rate > 80 %}high{% elif ward.occupancy_rate > 60 %}medium{% else %}low{% endif %}" 
+                         style="width: {{ ward.occupancy_rate|floatformat:0 }}%;">
+                    </div>
+                </div>
+                
+                <div class="ward-info">
+                    <div class="ward-info-item">
+                        <i class="bi bi-geo-alt"></i>
+                        <span>Floor {{ ward.floor }}</span>
+                    </div>
+                    
+                    {% if ward.current_patients > 0 %}
+                    <div class="ward-info-item">
+                        <i class="bi bi-virus"></i>
+                        <span>Infection Rate: 
+                            <span class="infection-rate {% if ward.infection_rate > 20 %}infection-high{% elif ward.infection_rate > 10 %}infection-medium{% else %}infection-low{% endif %}">
+                                {{ ward.infection_rate|floatformat:1 }}%
+                            </span>
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="ward-card-footer">
+                <a href="{% url 'ward_detail' ward.id %}" class="ward-action-btn view">
+                    <i class="bi bi-eye me-1"></i> View
+                </a>
+                <a href="{% url 'ward_update' ward.id %}" class="ward-action-btn edit">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="bi bi-building"></i>
+            </div>
+            <h4 class="fw-bold mb-2">No Wards Found</h4>
+            <p class="text-muted mb-4">Start by adding your first ward to the system</p>
+            <a href="{% url 'ward_create' %}" class="btn btn-add-ward" style="background: linear-gradient(135deg, #10b981, #059669); color: white;">
+                <i class="bi bi-plus-circle me-2"></i>Add First Ward
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+ward_code,name,ward_type,floor,building,total_beds,infection_count,suspected_cases,confirmed_cases,recovered_cases,ventilation_level,has_negative_pressure,has_hepa_filter,staff_count,staff_exposed
+ER-01,Emergency Ward,emergency,1,Block A,20,1,1,1,3,moderate,false,true,18,1
+GM-01,General Medicine Ward,general,2,Block B,30,1,1,1,4,good,false,true,24,1
+ICU-01,ICU Adult,icu,3,Critical Care Tower,12,2,0,2,2,good,true,true,22,2
+ISO-01,Isolation Ward,isolation,2,Infectious Disease Wing,10,2,1,2,5,excellent,true,true,14,0
+PED-01,Pediatric Ward,pediatric,2,Children Block,18,0,0,0,2,good,false,true,16,0
+SUR-01,Surgical Recovery Ward,surgical,4,Block C,24,0,0,0,3,good,false,true,20,0
+CVD-01,Respiratory Care Unit,covid,3,Infectious Disease Wing,16,3,1,3,6,excellent,true,true,19,1

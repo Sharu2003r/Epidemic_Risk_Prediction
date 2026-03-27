@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'ward_list' %}">Wards</a></li>
+            <li class="breadcrumb-item active">{{ title }}</li>
+        </ol>
+    </nav>
+    <h1><i class="bi bi-building me-2"></i>{{ title }}</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+
+            <h5 class="mb-3"><i class="bi bi-info-circle me-2"></i>Basic Information</h5>
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Ward Name *</label>
+                    {{ form.name }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Ward Code *</label>
+                    {{ form.ward_code }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Ward Type *</label>
+                    {{ form.ward_type }}
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Floor</label>
+                    {{ form.floor }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Building</label>
+                    {{ form.building }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Status</label>
+                    <div class="form-check form-switch mt-2">
+                        {{ form.is_active }}
+                        <label class="form-check-label">Active</label>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mb-3"><i class="bi bi-hospital me-2"></i>Capacity</h5>
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Total Beds</label>
+                    {{ form.total_beds }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Occupied Beds</label>
+                    {{ form.occupied_beds }}
+                </div>
+            </div>
+
+            <h5 class="mb-3"><i class="bi bi-shield-exclamation me-2"></i>Infection Data</h5>
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Infection Count</label>
+                    {{ form.infection_count }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Suspected Cases</label>
+                    {{ form.suspected_cases }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Confirmed Cases</label>
+                    {{ form.confirmed_cases }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Recovered Cases</label>
+                    {{ form.recovered_cases }}
+                </div>
+            </div>
+
+            <h5 class="mb-3"><i class="bi bi-wind me-2"></i>Environmental Factors</h5>
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Ventilation Level</label>
+                    {{ form.ventilation_level }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="form-check form-switch mt-4">
+                        {{ form.has_negative_pressure }}
+                        <label class="form-check-label">Negative Pressure Room</label>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="form-check form-switch mt-4">
+                        {{ form.has_hepa_filter }}
+                        <label class="form-check-label">HEPA Filter</label>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mb-3"><i class="bi bi-people me-2"></i>Staff Information</h5>
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Total Staff</label>
+                    {{ form.staff_count }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Staff Exposed</label>
+                    {{ form.staff_exposed }}
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'ward_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-2"></i>Save Ward
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

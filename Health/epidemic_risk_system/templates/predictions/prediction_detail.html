@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Prediction Details - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'prediction_list' %}">Predictions</a></li>
+            <li class="breadcrumb-item active">Prediction #{{ prediction.id }}</li>
+        </ol>
+    </nav>
+    <h1><i class="bi bi-lightning me-2"></i>Prediction Details</h1>
+</div>
+
+<div class="row g-4">
+    <!-- Patient Info -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person me-2"></i>Patient Information</h5>
+            </div>
+            <div class="card-body">
+                <h4>
+                    <a href="{% url 'patient_detail' prediction.patient.patient_id %}">
+                        {{ prediction.patient.full_name }}
+                    </a>
+                </h4>
+                <p class="text-muted">{{ prediction.patient.patient_id }}</p>
+                <table class="table table-sm">
+                    <tr>
+                        <td class="text-muted">Age</td>
+                        <td>{{ prediction.patient.age }} years</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Ward</td>
+                        <td>{{ prediction.ward.name|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Status</td>
+                        <td>{{ prediction.patient.get_status_display }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Assessment -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header 
+                {% if prediction.risk_category == 'high' %}bg-danger text-white
+                {% elif prediction.risk_category == 'medium' %}bg-warning
+                {% else %}bg-success text-white{% endif %}">
+                <h5 class="mb-0"><i class="bi bi-activity me-2"></i>Risk Assessment</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="display-3 mb-3">
+                    {{ prediction.risk_percentage }}%
+                </div>
+                <span class="risk-badge {{ prediction.risk_category }}" style="font-size: 1.2rem; padding: 8px 20px;">
+                    {{ prediction.get_risk_category_display }} RISK
+                </span>
+                <hr>
+                <p class="text-muted mb-0">
+                    Predicted on {{ prediction.prediction_date|date:"M d, Y H:i" }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contributing Factors -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Contributing Factors</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="text-muted">Patient Vulnerability</label>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-info" style="width: {{ prediction.patient_vulnerability|floatformat:0|default:0 }}00%;">
+                            {{ prediction.patient_vulnerability|floatformat:2 }}
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted">Ward Infection Rate</label>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-warning" style="width: {% widthratio prediction.ward_infection_rate 10 100 %}%;">
+                            {{ prediction.ward_infection_rate|floatformat:2 }}%
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted">Stay Duration Factor</label>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-secondary" style="width: {{ prediction.stay_duration_factor|floatformat:0|default:0 }}00%;">
+                            {{ prediction.stay_duration_factor|floatformat:2 }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommendations -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Recommendations</h5>
+            </div>
+            <div class="card-body">
+                {% if prediction.risk_category == 'high' %}
+                <div class="alert alert-danger">
+                    <h5><i class="bi bi-exclamation-triangle me-2"></i>High Risk - Immediate Action Required</h5>
+                    <ul class="mb-0">
+                        <li>Isolate patient if possible</li>
+                        <li>Increase monitoring frequency to every 2 hours</li>
+                        <li>Consider transfer to specialized unit</li>
+                        <li>Review and update infection control protocols</li>
+                        <li>Notify infection control team</li>
+                    </ul>
+                </div>
+                {% elif prediction.risk_category == 'medium' %}
+                <div class="alert alert-warning">
+                    <h5><i class="bi bi-exclamation-circle me-2"></i>Medium Risk - Enhanced Monitoring</h5>
+                    <ul class="mb-0">
+                        <li>Increase monitoring frequency to every 4 hours</li>
+                        <li>Ensure proper PPE usage when attending</li>
+                        <li>Review patient's vulnerability factors</li>
+                        <li>Consider preventive measures</li>
+                    </ul>
+                </div>
+                {% else %}
+                <div class="alert alert-success">
+                    <h5><i class="bi bi-check-circle me-2"></i>Low Risk - Standard Care</h5>
+                    <ul class="mb-0">
+                        <li>Continue standard monitoring protocols</li>
+                        <li>Maintain hygiene practices</li>
+                        <li>Re-assess if patient condition changes</li>
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'prediction_list' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Predictions
+            </a>
+            <div>
+                <a href="{% url 'predict_patient_risk' prediction.patient.patient_id %}" class="btn btn-warning">
+                    <i class="bi bi-lightning me-2"></i>Run New Prediction
+                </a>
+                <a href="{% url 'patient_detail' prediction.patient.patient_id %}" class="btn btn-primary">
+                    <i class="bi bi-person me-2"></i>View Patient
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

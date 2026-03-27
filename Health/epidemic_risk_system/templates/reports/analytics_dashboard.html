@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics Dashboard - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-graph-up me-2"></i>Analytics Dashboard</h1>
+    <p class="text-muted mb-0">Comprehensive data analysis and trends</p>
+</div>
+
+<!-- Key Metrics -->
+<div class="row g-4 mb-4">
+    <div class="col-md-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-primary mb-0">{{ total_patients }}</h3>
+                <small class="text-muted">Total Patients</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-info mb-0">{{ total_predictions }}</h3>
+                <small class="text-muted">Predictions</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-danger mb-0">{{ avg_infection_rate|floatformat:1 }}%</h3>
+                <small class="text-muted">Avg Infection</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-warning mb-0">{{ active_alerts }}</h3>
+                <small class="text-muted">Active Alerts</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-success mb-0">{{ model_accuracy|floatformat:0 }}%</h3>
+                <small class="text-muted">Model Accuracy</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-secondary mb-0">{{ total_wards }}</h3>
+                <small class="text-muted">Active Wards</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Risk Trend -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Risk Trend (Last 30 Days)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="riskTrendChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Distribution -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Current Risk Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="riskDistChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <!-- Infection Rate by Ward -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Infection Rate by Ward</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="wardInfectionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prediction Accuracy Over Time -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bullseye me-2"></i>Model Performance</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="accuracyChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Vulnerability Analysis -->
+<div class="row g-4 mt-2">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-heart-pulse me-2"></i>Vulnerability Factors</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="vulnerabilityChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Age Distribution -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-people me-2"></i>Age Distribution of High Risk</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="ageDistChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Insights -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Key Insights</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="border-start border-primary border-4 ps-3 mb-3">
+                            <h6>Highest Risk Ward</h6>
+                            <p class="mb-0">{{ highest_risk_ward.name|default:"N/A" }} - {{ highest_risk_ward.infection_rate|floatformat:1|default:0 }}% infection rate</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border-start border-warning border-4 ps-3 mb-3">
+                            <h6>Primary Risk Factor</h6>
+                            <p class="mb-0">{{ primary_risk_factor|default:"Age and chronic conditions" }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border-start border-success border-4 ps-3 mb-3">
+                            <h6>Trend Direction</h6>
+                            <p class="mb-0">{{ trend_direction|default:"Stable" }} over the past 7 days</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Risk Trend Chart
+new Chart(document.getElementById('riskTrendChart').getContext('2d'), {
+    type: 'line',
+    data: {
+        labels: {{ trend_dates|safe|default:"[]" }},
+        datasets: [
+            {
+                label: 'High Risk',
+                data: {{ trend_high|safe|default:"[]" }},
+                borderColor: 'rgba(220, 53, 69, 1)',
+                backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                fill: true
+            },
+            {
+                label: 'Medium Risk',
+                data: {{ trend_medium|safe|default:"[]" }},
+                borderColor: 'rgba(255, 193, 7, 1)',
+                backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                fill: true
+            }
+        ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+// Risk Distribution Chart
+new Chart(document.getElementById('riskDistChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+        labels: ['High', 'Medium', 'Low'],
+        datasets: [{
+            data: [{{ high_risk|default:0 }}, {{ medium_risk|default:0 }}, {{ low_risk|default:0 }}],
+            backgroundColor: ['#dc3545', '#ffc107', '#28a745']
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+// Ward Infection Chart
+new Chart(document.getElementById('wardInfectionChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+        labels: {{ ward_names|safe|default:"[]" }},
+        datasets: [{
+            label: 'Infection Rate (%)',
+            data: {{ ward_infections|safe|default:"[]" }},
+            backgroundColor: 'rgba(220, 53, 69, 0.7)'
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+});
+
+// Accuracy Chart
+new Chart(document.getElementById('accuracyChart').getContext('2d'), {
+    type: 'line',
+    data: {
+        labels: {{ accuracy_dates|safe|default:"[]" }},
+        datasets: [{
+            label: 'Accuracy (%)',
+            data: {{ accuracy_values|safe|default:"[]" }},
+            borderColor: 'rgba(40, 167, 69, 1)',
+            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+            fill: true
+        }]
+    },
+    options: { responsive: true, scales: { y: { min: 0, max: 100 } } }
+});
+
+// Vulnerability Factors Chart
+new Chart(document.getElementById('vulnerabilityChart').getContext('2d'), {
+    type: 'radar',
+    data: {
+        labels: ['Chronic Disease', 'Respiratory', 'Cardiovascular', 'Diabetes', 'Immunodeficiency', 'Age > 65'],
+        datasets: [{
+            label: 'High Risk Patients',
+            data: {{ vulnerability_data|safe|default:"[60, 45, 40, 35, 20, 70]" }},
+            borderColor: 'rgba(220, 53, 69, 1)',
+            backgroundColor: 'rgba(220, 53, 69, 0.3)'
+        }]
+    },
+    options: { responsive: true }
+});
+
+// Age Distribution Chart
+new Chart(document.getElementById('ageDistChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+        labels: ['0-18', '19-35', '36-50', '51-65', '65+'],
+        datasets: [{
+            label: 'High Risk Patients',
+            data: {{ age_distribution|safe|default:"[5, 10, 20, 35, 50]" }},
+            backgroundColor: 'rgba(255, 99, 132, 0.7)'
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

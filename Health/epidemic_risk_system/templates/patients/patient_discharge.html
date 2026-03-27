@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Discharge Patient - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-box-arrow-right me-2"></i>Discharge Patient</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="bi bi-exclamation-triangle display-1 text-warning"></i>
+                <h4 class="mt-3">Confirm Patient Discharge</h4>
+                <p class="text-muted">
+                    Are you sure you want to discharge <strong>{{ patient.full_name }}</strong>
+                    ({{ patient.patient_id }})?
+                </p>
+                <p class="text-muted">
+                    Ward: {{ patient.ward.name|default:"N/A" }}<br>
+                    Admission Date: {{ patient.admission_date|date:"M d, Y" }}<br>
+                    Length of Stay: {{ patient.get_length_of_stay }} days
+                </p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'patient_detail' patient.patient_id %}" class="btn btn-secondary">
+                            <i class="bi bi-x-lg me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-box-arrow-right me-2"></i>Confirm Discharge
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

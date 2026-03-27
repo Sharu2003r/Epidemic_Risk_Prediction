@@ -1,0 +1,411 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<style>
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e293b 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .login-container::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at 30% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 40%);
+        animation: pulse 8s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    .login-card {
+        background: rgba(255, 255, 255, 0.98);
+        border-radius: 30px;
+        box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+        overflow: hidden;
+        max-width: 1000px;
+        width: 100%;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .login-left {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+        padding: 4rem 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .login-left::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -100px;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    
+    .login-left::after {
+        content: '';
+        position: absolute;
+        bottom: -50px;
+        left: -50px;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    
+    .login-left-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .login-logo {
+        width: 90px;
+        height: 90px;
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 2rem;
+        font-size: 2.5rem;
+        color: white;
+    }
+    
+    .login-left h1 {
+        color: white;
+        font-weight: 800;
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+    }
+    
+    .login-left p {
+        color: rgba(255,255,255,0.85);
+        font-size: 1.1rem;
+        line-height: 1.7;
+        margin-bottom: 2rem;
+    }
+    
+    .feature-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.15);
+        padding: 0.75rem 1.25rem;
+        border-radius: 50px;
+        color: white;
+        font-size: 0.9rem;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .feature-pill:hover {
+        background: rgba(255,255,255,0.25);
+        transform: translateY(-2px);
+    }
+    
+    .login-right {
+        padding: 4rem 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    .login-right h2 {
+        font-weight: 800;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #1e293b, #475569);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .login-right .subtitle {
+        color: #64748b;
+        margin-bottom: 2rem;
+    }
+    
+    .form-floating-custom {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-floating-custom .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 1.25rem 1rem 1.25rem 3rem;
+        font-size: 1rem;
+        height: auto;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+    
+    .form-floating-custom .form-control:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        background: white;
+    }
+    
+    .form-floating-custom .input-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 1.2rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-floating-custom:focus-within .input-icon {
+        color: #6366f1;
+    }
+    
+    .form-floating-custom label {
+        position: absolute;
+        left: 3rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        transition: all 0.3s ease;
+        pointer-events: none;
+        background: transparent;
+        padding: 0 0.5rem;
+    }
+    
+    .form-floating-custom .form-control:focus + label,
+    .form-floating-custom .form-control:not(:placeholder-shown) + label {
+        top: 0;
+        font-size: 0.8rem;
+        color: #6366f1;
+        background: white;
+    }
+    
+    .btn-login {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border: none;
+        padding: 1.25rem;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border-radius: 15px;
+        color: white;
+        width: 100%;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-login::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(99, 102, 241, 0.4);
+        color: white;
+    }
+    
+    .btn-login:hover::before {
+        left: 100%;
+    }
+    
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 2rem 0;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+    }
+    
+    .divider span {
+        padding: 0 1rem;
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+    
+    .btn-outline-primary:hover {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-color: transparent;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+    }
+    
+    .back-home {
+        text-align: center;
+        margin-top: 2rem;
+    }
+    
+    .back-home a {
+        color: #64748b;
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+    
+    .back-home a:hover {
+        color: #6366f1;
+    }
+    
+    .error-alert {
+        background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        color: #dc2626;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .error-alert i {
+        font-size: 1.25rem;
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="row g-0">
+            <!-- Left Side - Branding -->
+            <div class="col-lg-6 login-left d-none d-lg-flex">
+                <div class="login-left-content">
+                    <div class="login-logo">
+                        <i class="bi bi-shield-plus"></i>
+                    </div>
+                    <h1>EpiRisk<br>Predictor</h1>
+                    <p>
+                        Hospital Epidemic Risk Prediction System powered by AI. 
+                        Predict patient-specific epidemic exposure risk in real-time 
+                        and enable proactive preventive measures.
+                    </p>
+                    
+                    <div class="d-flex flex-wrap">
+                        <span class="feature-pill">
+                            <i class="bi bi-cpu"></i> ML-Powered
+                        </span>
+                        <span class="feature-pill">
+                            <i class="bi bi-lightning"></i> Real-time
+                        </span>
+                        <span class="feature-pill">
+                            <i class="bi bi-shield-check"></i> 99.5% Accuracy
+                        </span>
+                        <span class="feature-pill">
+                            <i class="bi bi-bell"></i> Smart Alerts
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side - Login Form -->
+            <div class="col-lg-6 login-right">
+                <div class="text-center d-lg-none mb-4">
+                    <div class="login-logo mx-auto" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); width: 70px; height: 70px; font-size: 2rem;">
+                        <i class="bi bi-shield-plus"></i>
+                    </div>
+                    <h4 class="fw-bold mt-3">EpiRisk Predictor</h4>
+                </div>
+                
+                <h2>Welcome Back</h2>
+                <p class="subtitle">Sign in to access your dashboard</p>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% if form.non_field_errors %}
+                <div class="error-alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>{{ form.non_field_errors.0 }}</span>
+                </div>
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="form-floating-custom">
+                        <i class="bi bi-person input-icon"></i>
+                        <input type="text" class="form-control" name="username" placeholder=" " 
+                               value="{{ form.username.value|default:'' }}" required>
+                        <label>Username</label>
+                        {% if form.username.errors %}
+                        <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-floating-custom">
+                        <i class="bi bi-lock input-icon"></i>
+                        <input type="password" class="form-control" name="password" placeholder=" " required>
+                        <label>Password</label>
+                        {% if form.password.errors %}
+                        <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <button type="submit" class="btn-login">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                    </button>
+                </form>
+                
+                <div class="divider">
+                    <span>New to EpiRisk?</span>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-muted mb-3">Don't have an account yet?</p>
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary w-100" style="border-radius: 15px; padding: 1rem; font-weight: 600; border-width: 2px;">
+                        <i class="bi bi-person-plus me-2"></i>Create New Account
+                    </a>
+                </div>
+                
+                <div class="back-home">
+                    <a href="{% url 'home' %}">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

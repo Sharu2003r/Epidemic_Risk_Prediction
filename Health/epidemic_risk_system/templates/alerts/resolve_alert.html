@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Resolve Alert - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'alert_list' %}">Alerts</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'alert_detail' alert.id %}">Alert #{{ alert.id }}</a></li>
+            <li class="breadcrumb-item active">Resolve</li>
+        </ol>
+    </nav>
+    <h1><i class="bi bi-check-circle me-2"></i>Resolve Alert</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ alert.title }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert 
+                    {% if alert.priority == 4 %}alert-danger
+                    {% elif alert.priority == 3 %}alert-warning
+                    {% else %}alert-info{% endif %}">
+                    <strong>{{ alert.get_priority_display }} Priority</strong>
+                    <p class="mb-0 mt-2">{{ alert.message }}</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label">Resolution Notes *</label>
+                        <textarea name="resolution_notes" class="form-control" rows="4" required
+                                  placeholder="Describe the actions taken to resolve this alert..."></textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'alert_detail' alert.id %}" class="btn btn-secondary">
+                            <i class="bi bi-x-lg me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg me-2"></i>Mark as Resolved
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

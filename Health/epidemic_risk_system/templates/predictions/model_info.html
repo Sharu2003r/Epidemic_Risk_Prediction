@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}ML Model Information - Epidemic Risk System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-cpu me-2"></i>ML Model Information</h1>
+        <p class="text-muted mb-0">Random Forest classifier for epidemic risk prediction</p>
+    </div>
+    <a href="{% url 'retrain_model' %}" class="btn btn-primary">
+        <i class="bi bi-arrow-clockwise me-2"></i>Retrain Model
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Model Overview -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0">Model Overview</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <td class="text-muted">Algorithm</td>
+                        <td><strong>Random Forest Classifier</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Model Status</td>
+                        <td>
+                            {% if model_loaded %}
+                            <span class="badge bg-success">Loaded</span>
+                            {% else %}
+                            <span class="badge bg-warning">Not Trained</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Last Trained</td>
+                        <td>{{ last_trained|default:"Never" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Training Samples</td>
+                        <td>{{ training_samples|default:0 }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Metrics -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0">Performance Metrics</h5>
+            </div>
+            <div class="card-body">
+                {% if metrics %}
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0 text-primary">{{ metrics.accuracy|floatformat:2 }}%</h3>
+                            <small class="text-muted">Accuracy</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0 text-success">{{ metrics.precision|floatformat:2 }}%</h3>
+                            <small class="text-muted">Precision</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0 text-info">{{ metrics.recall|floatformat:2 }}%</h3>
+                            <small class="text-muted">Recall</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="mb-0 text-warning">{{ metrics.f1_score|floatformat:2 }}%</h3>
+                            <small class="text-muted">F1 Score</small>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">No metrics available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Importance -->
+<div class="row g-4 mt-2">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Feature Importance</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="featureChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Used -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-list-check me-2"></i>Features Used</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        Patient Vulnerability Score
+                        <span class="badge bg-primary">Numeric</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        Ward Infection Rate
+                        <span class="badge bg-primary">Numeric</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        Length of Stay
+                        <span class="badge bg-primary">Numeric</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        Ward Occupancy Rate
+                        <span class="badge bg-primary">Numeric</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        Patient Age
+                        <span class="badge bg-primary">Numeric</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        Chronic Disease Status
+                        <span class="badge bg-secondary">Boolean</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        Environmental Factors
+                        <span class="badge bg-info">Composite</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Model Configuration -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear me-2"></i>Model Configuration</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Number of Trees:</strong> 100</p>
+                        <p><strong>Max Depth:</strong> 10</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Min Samples Split:</strong> 5</p>
+                        <p><strong>Min Samples Leaf:</strong> 2</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Random State:</strong> 42</p>
+                        <p><strong>Class Weight:</strong> Balanced</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Feature Importance Chart
+const featureCtx = document.getElementById('featureChart').getContext('2d');
+new Chart(featureCtx, {
+    type: 'horizontalBar',
+    data: {
+        labels: {{ feature_names|safe|default:"['Vulnerability', 'Infection Rate', 'Stay Duration', 'Occupancy', 'Age', 'Chronic Disease', 'Environmental']" }},
+        datasets: [{
+            label: 'Importance',
+            data: {{ feature_importance|safe|default:"[0.25, 0.20, 0.15, 0.12, 0.10, 0.10, 0.08]" }},
+            backgroundColor: 'rgba(54, 162, 235, 0.8)'
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+</script>
+{% endblock %}

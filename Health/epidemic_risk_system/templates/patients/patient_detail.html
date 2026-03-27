@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ patient.full_name }} - Patient Details{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'patient_list' %}">Patients</a></li>
+                <li class="breadcrumb-item active">{{ patient.patient_id }}</li>
+            </ol>
+        </nav>
+        <h1><i class="bi bi-person me-2"></i>{{ patient.full_name }}</h1>
+    </div>
+    <div>
+        <a href="{% url 'predict_patient_risk' patient.patient_id %}" class="btn btn-warning">
+            <i class="bi bi-lightning me-2"></i>Predict Risk
+        </a>
+        <a href="{% url 'patient_update' patient.patient_id %}" class="btn btn-primary">
+            <i class="bi bi-pencil me-2"></i>Edit
+        </a>
+        {% if patient.status == 'admitted' %}
+        <a href="{% url 'patient_discharge' patient.patient_id %}" class="btn btn-outline-danger">
+            <i class="bi bi-box-arrow-right me-2"></i>Discharge
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Basic Information -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person me-2"></i>Basic Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td class="text-muted">Patient ID</td>
+                        <td><strong>{{ patient.patient_id }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Date of Birth</td>
+                        <td>{{ patient.date_of_birth|date:"M d, Y" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Age</td>
+                        <td>{{ patient.age }} years</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Gender</td>
+                        <td>{{ patient.get_gender_display }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Blood Group</td>
+                        <td>{{ patient.blood_group|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Phone</td>
+                        <td>{{ patient.phone|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Email</td>
+                        <td>{{ patient.email|default:"-" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hospital Information -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-hospital me-2"></i>Hospital Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td class="text-muted">Ward</td>
+                        <td>
+                            {% if patient.ward %}
+                            <a href="{% url 'ward_detail' patient.ward.id %}">{{ patient.ward.name }}</a>
+                            {% else %}-{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Bed Number</td>
+                        <td>{{ patient.bed_number|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Status</td>
+                        <td>
+                            <span class="badge 
+                                {% if patient.status == 'admitted' %}bg-success
+                                {% elif patient.status == 'critical' %}bg-danger
+                                {% else %}bg-secondary{% endif %}">
+                                {{ patient.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Admission Date</td>
+                        <td>{{ patient.admission_date|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Length of Stay</td>
+                        <td>{{ patient.get_length_of_stay }} days</td>
+                    </tr>
+                    {% if patient.discharge_date %}
+                    <tr>
+                        <td class="text-muted">Discharge Date</td>
+                        <td>{{ patient.discharge_date|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Assessment -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-activity me-2"></i>Risk Assessment</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">
+                    <span class="risk-badge {{ patient.risk_level }}" style="font-size: 1.5rem; padding: 10px 25px;">
+                        {{ patient.risk_level|upper }}
+                    </span>
+                </div>
+                <p class="text-muted">Current Risk Level</p>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <label class="text-muted">Vulnerability Score</label>
+                    {% widthratio patient.vulnerability_score 1 100 as vuln_percent %}
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar 
+                            {% if patient.vulnerability_score > 0.6 %}bg-danger
+                            {% elif patient.vulnerability_score > 0.3 %}bg-warning
+                            {% else %}bg-success{% endif %}" 
+                             style="width: {% if vuln_percent %}{{ vuln_percent }}{% else %}5{% endif %}%;">
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="fs-4 fw-bold 
+                            {% if patient.vulnerability_score > 0.6 %}text-danger
+                            {% elif patient.vulnerability_score > 0.3 %}text-warning
+                            {% else %}text-success{% endif %}">
+                            {{ patient.vulnerability_score|floatformat:2|default:"0.00" }}
+                        </span>
+                        <span class="text-muted"> / 1.00</span>
+                    </div>
+                </div>
+                
+                <a href="{% url 'predict_patient_risk' patient.patient_id %}" class="btn btn-warning w-100">
+                    <i class="bi bi-lightning me-2"></i>Run New Prediction
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Vulnerability Factors -->
+<div class="row g-4 mt-2">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-heart-pulse me-2"></i>Vulnerability Factors</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" disabled 
+                                   {% if patient.has_chronic_disease %}checked{% endif %}>
+                            <label class="form-check-label">Chronic Disease</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" disabled 
+                                   {% if patient.has_respiratory_condition %}checked{% endif %}>
+                            <label class="form-check-label">Respiratory Condition</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" disabled 
+                                   {% if patient.has_cardiovascular_condition %}checked{% endif %}>
+                            <label class="form-check-label">Cardiovascular Condition</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" disabled 
+                                   {% if patient.has_diabetes %}checked{% endif %}>
+                            <label class="form-check-label">Diabetes</label>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" disabled 
+                                   {% if patient.has_immunodeficiency %}checked{% endif %}>
+                            <label class="form-check-label">Immunodeficiency</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" disabled 
+                                   {% if patient.is_smoker %}checked{% endif %}>
+                            <label class="form-check-label">Smoker</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" disabled 
+                                   {% if patient.previous_hospitalization %}checked{% endif %}>
+                            <label class="form-check-label">Previous Hospitalization</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-telephone me-2"></i>Emergency Contact</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ patient.emergency_contact|default:"Not provided" }}</p>
+                <p><strong>Phone:</strong> {{ patient.emergency_phone|default:"Not provided" }}</p>
+                <p><strong>Address:</strong></p>
+                <p class="text-muted">{{ patient.address|default:"Not provided"|linebreaks }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Prediction History -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Prediction History</h5>
+            </div>
+            <div class="card-body">
+                {% if predictions %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Risk Score</th>
+                                <th>Risk Level</th>
+                                <th>Ward</th>
+                                <th>Vulnerability</th>
+                                <th>Ward Infection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in predictions %}
+                            <tr>
+                                <td>{{ pred.prediction_date|date:"M d, Y H:i" }}</td>
+                                <td>{{ pred.risk_percentage }}%</td>
+                                <td>
+                                    <span class="risk-badge {{ pred.risk_category }}">
+                                        {{ pred.get_risk_category_display }}
+                                    </span>
+                                </td>
+                                <td>{{ pred.ward.name|default:"-" }}</td>
+                                <td>{{ pred.patient_vulnerability|floatformat:2 }}</td>
+                                <td>{{ pred.ward_infection_rate|floatformat:2 }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">No prediction history</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

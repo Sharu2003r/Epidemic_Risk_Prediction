@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ report.title }} - Report{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'report_list' %}">Reports</a></li>
+                <li class="breadcrumb-item active">{{ report.title }}</li>
+            </ol>
+        </nav>
+        <h1><i class="bi bi-file-earmark-text me-2"></i>{{ report.title }}</h1>
+    </div>
+    <div>
+        <button onclick="window.print()" class="btn btn-outline-secondary">
+            <i class="bi bi-printer me-2"></i>Print
+        </button>
+        {% if report.file %}
+        <a href="{{ report.file.url }}" class="btn btn-primary" download>
+            <i class="bi bi-download me-2"></i>Download
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <div class="d-flex justify-content-between">
+            <span>
+                <span class="badge bg-secondary">{{ report.get_report_type_display }}</span>
+            </span>
+            <span class="text-muted">
+                Generated on {{ report.generated_at|date:"M d, Y H:i" }} by 
+                {{ report.generated_by.get_full_name|default:report.generated_by.username }}
+            </span>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if report.description %}
+        <p>{{ report.description }}</p>
+        <hr>
+        {% endif %}
+        
+        <!-- Report Period -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <p><strong>Period:</strong> {{ report.start_date|date:"M d, Y" }} - {{ report.end_date|date:"M d, Y" }}</p>
+            </div>
+            {% if report.ward %}
+            <div class="col-md-6">
+                <p><strong>Ward:</strong> {{ report.ward.name }}</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Summary Stats -->
+        <h5 class="mb-3"><i class="bi bi-bar-chart me-2"></i>Summary Statistics</h5>
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ summary_stats.total_patients|default:0 }}</h3>
+                        <small>Total Patients</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-danger text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ summary_stats.high_risk|default:0 }}</h3>
+                        <small>High Risk</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning">
+                    <div class="card-body text-center">
+                        <h3>{{ summary_stats.medium_risk|default:0 }}</h3>
+                        <small>Medium Risk</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ summary_stats.low_risk|default:0 }}</h3>
+                        <small>Low Risk</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Content -->
+        {% if report.content %}
+        <h5 class="mb-3"><i class="bi bi-file-text me-2"></i>Report Details</h5>
+        <div class="border rounded p-3">
+            {{ report.content|safe }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="d-flex justify-content-between">
+    <a href="{% url 'report_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Reports
+    </a>
+</div>
+{% endblock %}
